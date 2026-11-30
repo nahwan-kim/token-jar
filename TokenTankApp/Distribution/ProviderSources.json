@@ -209,7 +209,7 @@
       "credentialPersistence": "agy-owned login Keychain item; Token Jar reads only its attributes and never its token",
       "tokenTankIO": [
         "Skip while the console is locked; read only the attributes (mdat) of the generic-password item service gemini, account antigravity through /usr/bin/security find-generic-password without -w (5-second limit, terminated on timeout); when it is absent (exit 44), report a missing sign-in without starting agy",
-        "Launch one allowlisted agy executable candidate in an empty owner-only temporary directory with the literal arguments --output-format json --log-file /dev/null -p /usage, a fixed environment without API-key overrides and with PATH /bin:/usr/sbin:/sbin (no /usr/bin, so agy cannot run open to start a browser sign-in), and a 30-second limit; stdout and stderr are drained concurrently with a 4 MiB cap each, then the directory is removed",
+        "Launch one allowlisted agy executable candidate in an empty owner-only temporary directory with the literal arguments --output-format json --log-file /dev/null -p /usage, a fixed environment without API-key overrides and with PATH /bin:/usr/sbin:/sbin (no /usr/bin; agy 1.5.20 starts its browser sign-in through open looked up on PATH, so it finds none), and a 30-second limit; stdout and stderr are drained concurrently with a 4 MiB cap each, then the directory is removed",
         "A sign-in prompt on stderr or an authentication error in the envelope is reported as a sign-in request, and agy is not started again until the Keychain item's mdat (re-read after the failed run unless the console locked meanwhile) changes or 15 minutes pass, so a refresh that failed only for a moment (no network right after waking) recovers on its own",
         "Accept only status SUCCESS with command.name usage and num_turns 0; expose every bucket as <group>.<window> with remaining_fraction x 100 as remaining percentage and reset_time; a bucket without a window is a schema change"
       ],
@@ -221,7 +221,7 @@
       ],
       "tccClass": "none",
       "fdaRequired": false,
-      "liveValidation": "2026-11-23 master MacBook, agy 1.5.15: /usage returned three groups (Gemini Models, Claude and GPT models, Gemini 4 Argon) with 5h and weekly buckets, status SUCCESS, num_turns 0; without a Keychain sign-in agy printed a browser sign-in URL on stderr and ended with 'authentication failed or timed out'.",
+      "liveValidation": "2026-11-23 master MacBook, agy 1.5.15: /usage returned three groups (Gemini Models, Claude and GPT models, Gemini 4 Argon) with 5h and weekly buckets, status SUCCESS, num_turns 0; without a Keychain sign-in agy printed a browser sign-in URL on stderr and ended with 'authentication failed or timed out'. 2026-11-30 master MacBook, agy 1.5.20: with PATH /bin:/usr/sbin:/sbin /usage succeeded; with Keychain access blocked agy logged 'Failed to open browser: exec: \"open\": executable file not found in $PATH', printed the sign-in prompt on stderr, and no open process started.",
       "mutationRisk": "agy renews and rewrites its own Keychain item while it runs; Token Jar writes nothing and sends no auth request.",
       "releaseBlocker": "Revalidate the /usage JSON envelope and bucket shape through the final frozen candidate"
     }

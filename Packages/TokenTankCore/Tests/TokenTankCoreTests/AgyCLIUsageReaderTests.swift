@@ -176,13 +176,16 @@ struct AgyCLIUsageReaderTests {
             printf '%s\\n' '\(envelope)'
             """
         )
-        let clock = ManualClock()
-        let reader = reader(executable, in: directory, stamp: SignInStamp("0x01"), clock: clock)
+        let stamp = SignInStamp("0x01")
+        let reader = reader(executable, in: directory, stamp: stamp)
 
         await #expect(throws: CollectionError.self) { try await reader.readUsage() }
-        clock.advance(by: AgyCLIUsageReader.signInRetryInterval)
+        // The item changing lifts the pause; that run succeeds and must clear the pause, so a
+        // later prompt on the original stamp within the retry interval still starts agy.
+        stamp.set("0x02")
         try Data("ok".utf8).write(to: outcome)
         _ = try await reader.readUsage()
+        stamp.set("0x01")
         try Data("fail".utf8).write(to: outcome)
         await #expect(throws: CollectionError.self) { try await reader.readUsage() }
         #expect(launches(in: directory).count == 3)
