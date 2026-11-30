@@ -4,15 +4,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Token Jar</title>
         <item>
-            <title>0.1.30</title>
-            <pubDate>Mon, 23 Nov 2026 19:01:39 +0900</pubDate>
-            <sparkle:version>31</sparkle:version>
-            <sparkle:shortVersionString>0.1.30</sparkle:shortVersionString>
+            <title>0.1.31</title>
+            <pubDate>Mon, 30 Nov 2026 22:35:01 +0900</pubDate>
+            <sparkle:version>32</sparkle:version>
+            <sparkle:shortVersionString>0.1.31</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/nahwan-kim/token-jar/releases/download/v0.1.30/TokenJar-0.1.30.zip" length="4799247" type="application/octet-stream" sparkle:edSignature="B4TdiHAMa4ocrZFz/E92Kv8WzRfvMs8DUQxDaOwBzr373+0jrjnv/YoZeTL7AyGWpN9f7lrKEARyJcmJ3e6TCQ=="></enclosure>
+            <enclosure url="https://github.com/nahwan-kim/token-jar/releases/download/v0.1.31/TokenJar-0.1.31.zip" length="4801110" type="application/octet-stream" sparkle:edSignature="xuFTXOX6MTYrRGJ2jKZ8Jr3vk7vsGn+b5wrGH7kv8sntnXE7zXQsZ1G6SSbfoiSP37rS7nFAS/vGwL2n9DAkCw=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: 8/OyPqaUqRWmRzrFHsQXAy8b5QotgNr1NxkbJHEZ69iO7I8X7tC5KgkqvDkJDXYWhIeCyiprzdBJbSumIpzLDg==
+edSignature: SuIXElUzGUi9ElBtpnPcqO9KpsxCYYHj0NvADplmcc62OpgVWk0jx5Zw8AsfbL7/PDYR+WlX3y9locKIDo2yDA==
 length: 1050
 -->
