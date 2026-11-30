@@ -6,13 +6,16 @@ import TokenTankDomain
 /// Keychain sign-in without a model turn. The CLI renews its own token; Token Jar never reads the
 /// token, only the sign-in item's attributes.
 ///
-/// Without a usable sign-in `agy` starts a browser sign-in instead, so the reader launches it only
-/// while that Keychain item exists, and after `agy` asked for a sign-in it waits until the item
-/// changes (the user signed in again) rather than reopening the sign-in on every refresh.
+/// Without a usable sign-in `agy` asks for a browser sign-in instead. The reader launches it only
+/// while that Keychain item exists and without `/usr/bin` on `PATH`, so `agy` cannot run `open` and
+/// no browser appears. A refresh can also fail for a moment (no network right after waking), so
+/// after `agy` asked for a sign-in the reader tries again once the item changes or
+/// `signInRetryInterval` has passed, instead of on every refresh or never.
 public actor AgyCLIUsageReader: AntigravityUsageReader {
     static let keychainService = "gemini"
     static let keychainAccount = "antigravity"
     static let maximumTimeout: Duration = .seconds(30)
+    static let signInRetryInterval: Duration = .seconds(15 * 60)
     static let securityTool = URL(fileURLWithPath: "/usr/bin/security")
     /// `security` exits with `errSecItemNotFound` truncated to its low byte.
     private static let itemNotFoundExitStatus: Int32 = 44
@@ -23,8 +26,9 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
     private let workingDirectoryParent: URL
     private let screenIsUnlocked: @Sendable () -> Bool
     private let signInStamp: @Sendable () async throws -> String?
-    /// The sign-in item's modification stamp when `agy` last asked for a new sign-in.
-    private var rejectedSignIn: String?
+    private let now: @Sendable () -> ContinuousClock.Instant
+    /// The sign-in item's modification stamp when `agy` last asked for a new sign-in, and when.
+    private var rejectedSignIn: (stamp: String, at: ContinuousClock.Instant)?
 
     public init(homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser) {
         self.init(
@@ -46,7 +50,8 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
         timeout: Duration,
         workingDirectoryParent: URL = FileManager.default.temporaryDirectory,
         screenIsUnlocked: @escaping @Sendable () -> Bool,
-        signInStamp: @escaping @Sendable () async throws -> String?
+        signInStamp: @escaping @Sendable () async throws -> String?,
+        now: @escaping @Sendable () -> ContinuousClock.Instant = { ContinuousClock.now }
     ) {
         self.executableCandidates = executableCandidates
         self.homeDirectory = homeDirectory
@@ -54,13 +59,17 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
         self.workingDirectoryParent = workingDirectoryParent
         self.screenIsUnlocked = screenIsUnlocked
         self.signInStamp = signInStamp
+        self.now = now
     }
 
     public func readUsage() async throws -> Data {
         try Task.checkCancellation()
         guard screenIsUnlocked() else { throw Self.screenLocked }
         guard let signIn = try await signInStamp() else { throw Self.signInMissing }
-        guard signIn != rejectedSignIn else { throw Self.signInRequired }
+        if let rejectedSignIn, rejectedSignIn.stamp == signIn,
+           now() < rejectedSignIn.at.advanced(by: Self.signInRetryInterval) {
+            throw Self.signInRequired
+        }
         // agy reads the Keychain itself, so a console that locked during the lookup also skips it.
         guard screenIsUnlocked() else { throw Self.screenLocked }
         try Task.checkCancellation()
@@ -71,7 +80,9 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
         }
         let run = try await runAgy(executable)
         do {
-            return try Self.usageData(from: run)
+            let usage = try Self.usageData(from: run)
+            rejectedSignIn = nil
+            return usage
         } catch let error as CollectionError where error == Self.signInRequired {
             // agy may rewrite its item while failing; remember the stamp it left behind, unless the
             // console locked meanwhile (no Keychain lookups then). A failed lookup keeps the pre-run
@@ -86,7 +97,7 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
                     after = nil
                 }
             }
-            rejectedSignIn = after ?? signIn
+            rejectedSignIn = (after ?? signIn, now())
             throw error
         }
     }
@@ -127,11 +138,13 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
     static func environment(homeDirectory: URL, workingDirectory: URL) -> [String: String] {
         let username = NSUserName()
         // No GEMINI_API_KEY or other overrides: agy must answer from its own Keychain sign-in.
+        // No /usr/bin: agy starts a browser sign-in through `open` from PATH, and only a person can
+        // finish that sign-in, so it fails with a sign-in prompt instead. /usage needs no other tool.
         return [
             "HOME": homeDirectory.path,
             "USER": username,
             "LOGNAME": username,
-            "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+            "PATH": "/bin:/usr/sbin:/sbin",
             "PWD": workingDirectory.path,
             "TMPDIR": FileManager.default.temporaryDirectory.path,
             "TERM": "dumb",

@@ -16,6 +16,15 @@ struct AgyCLIUsageReaderTests {
         func get() -> String? { lock.withLock { values.count > 1 ? values.removeFirst() : values[0] } }
     }
 
+    /// A clock the test moves by hand.
+    private final class ManualClock: @unchecked Sendable {
+        private let lock = NSLock()
+        private var instant = ContinuousClock.now
+
+        func advance(by duration: Duration) { lock.withLock { instant = instant.advanced(by: duration) } }
+        func now() -> ContinuousClock.Instant { lock.withLock { instant } }
+    }
+
     private let envelope = #"{"conversation_id":"","status":"SUCCESS","num_turns":0,"command":{"name":"usage","data":{"groups":[{"name":"Gemini Models","buckets":[{"id":"gemini-5h","window":"5h","remaining_fraction":0.5}]}]}}}"#
 
     private func makeDirectory() throws -> URL {
@@ -52,6 +61,7 @@ struct AgyCLIUsageReaderTests {
         in directory: URL,
         stamp: SignInStamp,
         timeout: Duration = .seconds(5),
+        clock: ManualClock = ManualClock(),
         screenIsUnlocked: @escaping @Sendable () -> Bool = { true }
     ) -> AgyCLIUsageReader {
         AgyCLIUsageReader(
@@ -60,7 +70,8 @@ struct AgyCLIUsageReaderTests {
             timeout: timeout,
             workingDirectoryParent: directory,
             screenIsUnlocked: screenIsUnlocked,
-            signInStamp: { stamp.get() }
+            signInStamp: { stamp.get() },
+            now: { clock.now() }
         )
     }
 
@@ -117,7 +128,7 @@ struct AgyCLIUsageReaderTests {
         #expect(launches(in: directory).isEmpty)
     }
 
-    @Test("a hung sign-in prompt is stopped and not reopened until the sign-in item changes")
+    @Test("a hung sign-in prompt is stopped and not reopened until the sign-in item changes or the retry interval passes")
     func signInPromptPausesLaunches() async throws {
         let directory = try makeDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -126,8 +137,9 @@ struct AgyCLIUsageReaderTests {
             body: "printf '%s\\n' 'Authentication required. Please visit the URL to log in:' >&2\nexec sleep 10"
         )
         let stamp = SignInStamp("0x01")
+        let clock = ManualClock()
         // The prompt is written at once; the deadline leaves room for a slow fork on a loaded machine.
-        let reader = reader(executable, in: directory, stamp: stamp, timeout: .seconds(2))
+        let reader = reader(executable, in: directory, stamp: stamp, timeout: .seconds(2), clock: clock)
         let required = CollectionError(
             kind: .authenticationRejected,
             diagnosticCode: "antigravity.agy.sign-in-required",
@@ -135,12 +147,57 @@ struct AgyCLIUsageReaderTests {
         )
 
         await #expect(throws: required) { try await reader.readUsage() }
+        clock.advance(by: AgyCLIUsageReader.signInRetryInterval - .seconds(1))
         await #expect(throws: required) { try await reader.readUsage() }
         #expect(launches(in: directory).count == 1)
 
         stamp.set("0x02")
         await #expect(throws: required) { try await reader.readUsage() }
         #expect(launches(in: directory).count == 2)
+
+        clock.advance(by: AgyCLIUsageReader.signInRetryInterval)
+        await #expect(throws: required) { try await reader.readUsage() }
+        #expect(launches(in: directory).count == 3, "a failure that was only momentary is retried")
+    }
+
+    @Test("a retry that succeeds ends the pause")
+    func successfulRetryEndsPause() async throws {
+        let directory = try makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let outcome = directory.appendingPathComponent("outcome")
+        try Data("fail".utf8).write(to: outcome)
+        let executable = try makeExecutable(
+            in: directory,
+            body: """
+            if [ "$(cat '\(outcome.path)')" = fail ]; then
+              printf '%s\\n' 'Authentication required. Please visit the URL to log in:' >&2
+              exit 1
+            fi
+            printf '%s\\n' '\(envelope)'
+            """
+        )
+        let clock = ManualClock()
+        let reader = reader(executable, in: directory, stamp: SignInStamp("0x01"), clock: clock)
+
+        await #expect(throws: CollectionError.self) { try await reader.readUsage() }
+        clock.advance(by: AgyCLIUsageReader.signInRetryInterval)
+        try Data("ok".utf8).write(to: outcome)
+        _ = try await reader.readUsage()
+        try Data("fail".utf8).write(to: outcome)
+        await #expect(throws: CollectionError.self) { try await reader.readUsage() }
+        #expect(launches(in: directory).count == 3)
+    }
+
+    @Test("agy runs without /usr/bin on PATH, so it cannot open a browser sign-in")
+    func pathHasNoOpen() {
+        let environment = AgyCLIUsageReader.environment(
+            homeDirectory: URL(fileURLWithPath: "/home"),
+            workingDirectory: URL(fileURLWithPath: "/work")
+        )
+        let path = (environment["PATH"] ?? "").split(separator: ":").map(String.init)
+        #expect(!path.isEmpty)
+        #expect(!path.contains("/usr/bin"))
+        #expect(path.allSatisfy { !FileManager.default.isExecutableFile(atPath: "\($0)/open") })
     }
 
     @Test("a sign-in item agy rewrites during the failing run is the one that pauses launches")
@@ -230,7 +287,7 @@ struct AgyCLIUsageReaderTests {
     func stderrIsBounded() async throws {
         let directory = try makeDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let executable = try makeExecutable(in: directory, body: "head -c 5000000 /dev/zero >&2\nexec sleep 10")
+        let executable = try makeExecutable(in: directory, body: "/usr/bin/head -c 5000000 /dev/zero >&2\nexec sleep 10")
 
         await #expect(throws: CollectionError(kind: .sourceUnavailable, diagnosticCode: "antigravity.agy.timeout")) {
             try await reader(executable, in: directory, stamp: SignInStamp("0x01"), timeout: .seconds(1)).readUsage()
@@ -252,7 +309,7 @@ struct AgyCLIUsageReaderTests {
     func stdoutIsBounded() async throws {
         let directory = try makeDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let executable = try makeExecutable(in: directory, body: "head -c 5000000 /dev/zero")
+        let executable = try makeExecutable(in: directory, body: "/usr/bin/head -c 5000000 /dev/zero")
 
         await #expect(throws: CollectionError(kind: .malformedResponse, diagnosticCode: "antigravity.agy.response-size-limit")) {
             try await reader(executable, in: directory, stamp: SignInStamp("0x01")).readUsage()
