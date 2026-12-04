@@ -76,6 +76,7 @@ struct DetailPopoverView: View {
                             ProviderDetailView(
                                 providerID: providerID,
                                 state: model.states[providerID] ?? .neverLoaded,
+                                accountOrder: model.preferences.accountOrder,
                                 now: context.date,
                                 retry: { model.refresh(providerID) },
                                 configure: { showSettings() }
@@ -280,6 +281,8 @@ struct ProviderDetailView: View {
     @Environment(\.locale) private var locale
     let providerID: ProviderID
     let state: CollectionState
+    /// The account order arranged in Settings.
+    let accountOrder: [String]
     let now: Date
     let retry: () -> Void
     let configure: () -> Void
@@ -344,7 +347,7 @@ struct ProviderDetailView: View {
     @ViewBuilder
     private func accountContent(_ snapshot: ProviderSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            ForEach(CodexAccountPresentation.cardAccounts(providerID: providerID, state: state)) { account in
+            ForEach(CodexAccountPresentation.cardAccounts(providerID: providerID, state: state, order: accountOrder)) { account in
                 AccountDetailView(
                     providerID: providerID,
                     account: account,
@@ -411,7 +414,7 @@ struct ProviderDetailView: View {
 
     private var brandTint: Color { BrandIcon.tint(for: providerID) }
     private var hasAccountCards: Bool {
-        !CodexAccountPresentation.cardAccounts(providerID: providerID, state: state).isEmpty
+        !CodexAccountPresentation.cardAccounts(providerID: providerID, state: state, order: accountOrder).isEmpty
     }
 
     private var isFresh: Bool {
@@ -1548,7 +1551,7 @@ struct ProviderSettingsView: View {
                         let accountToggles = model.accountToggles(for: preference.providerID)
                         if !accountToggles.isEmpty {
                             VStack(alignment: .leading, spacing: 4) {
-                                ForEach(accountToggles) { account in
+                                ForEach(Array(accountToggles.enumerated()), id: \.element.id) { index, account in
                                     HStack(spacing: 6) {
                                         Toggle(
                                             isOn: Binding(
@@ -1575,6 +1578,41 @@ struct ProviderSettingsView: View {
                                                 .foregroundStyle(preference.isVisible ? .secondary : .tertiary)
                                         }
                                         Spacer(minLength: 0)
+                                        if accountToggles.count > 1 {
+                                            HStack(spacing: 2) {
+                                                Button {
+                                                    model.moveAccount(
+                                                        providerID: preference.providerID,
+                                                        sourceID: account.sourceID,
+                                                        offset: -1
+                                                    )
+                                                } label: {
+                                                    Image(systemName: "chevron.up")
+                                                        .frame(width: 20, height: 20)
+                                                        .contentShape(Rectangle())
+                                                }
+                                                .disabled(index == 0)
+                                                .accessibilityLabel(Text("settings.move_up"))
+                                                .accessibilityIdentifier("settings.account.move-up.\(account.sourceID)")
+                                                .help(Text("settings.move_up"))
+                                                Button {
+                                                    model.moveAccount(
+                                                        providerID: preference.providerID,
+                                                        sourceID: account.sourceID,
+                                                        offset: 1
+                                                    )
+                                                } label: {
+                                                    Image(systemName: "chevron.down")
+                                                        .frame(width: 20, height: 20)
+                                                        .contentShape(Rectangle())
+                                                }
+                                                .disabled(index == accountToggles.count - 1)
+                                                .accessibilityLabel(Text("settings.move_down"))
+                                                .accessibilityIdentifier("settings.account.move-down.\(account.sourceID)")
+                                                .help(Text("settings.move_down"))
+                                            }
+                                            .buttonStyle(.borderless)
+                                        }
                                         if account.canRemove {
                                             Button {
                                                 accountPendingRemoval = AccountRemoval(

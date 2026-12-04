@@ -1051,6 +1051,65 @@ final class AppModelTests: XCTestCase {
         await model.stop()
     }
 
+    func testAccountsCanBeReorderedInSettings() async throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let source = makeSnapshot(providerID: .antigravity).source
+        let snapshot = ProviderSnapshot(
+            providerID: .antigravity,
+            source: source,
+            accounts: [
+                ProviderAccountSnapshot(
+                    sourceID: AntigravityAccount.defaultSourceID,
+                    quotas: makeSnapshot(providerID: .antigravity, percentage: 10).quotas,
+                    refreshedAt: now
+                ),
+                ProviderAccountSnapshot(
+                    sourceID: "antigravity.home.jp",
+                    quotas: makeSnapshot(providerID: .antigravity, percentage: 70).quotas,
+                    refreshedAt: now
+                ),
+            ],
+            refreshedAt: now
+        )
+        let adapter = TestAppAdapter(id: .antigravity, results: Array(repeating: .success(snapshot), count: 4))
+        let credentials = InMemoryCredentialStore()
+        let store = MemoryPreferencesStore()
+        let model = AppModel(
+            adapters: [adapter],
+            credentialStore: credentials,
+            preferencesStore: store,
+            context: makeContext(credentials: credentials),
+            accountSignInService: TestAccountSignInService()
+        )
+        model.ensureStarted()
+        let loaded = await eventually { model.accountToggles(for: .antigravity).count == 2 }
+        XCTAssertTrue(loaded)
+        let preference = model.preferences.preference(for: .antigravity)
+        let defaultFirst = model.accountMenuValues(for: preference).map(\.value)
+        XCTAssertEqual(model.accounts(for: .antigravity).map(\.sourceID), [AntigravityAccount.defaultSourceID, "antigravity.home.jp"])
+        XCTAssertNotEqual(defaultFirst.first, defaultFirst.last, "the two accounts show different values")
+
+        model.moveAccount(providerID: .antigravity, sourceID: AntigravityAccount.defaultSourceID, offset: -1)
+        XCTAssertTrue(model.preferences.accountOrder.isEmpty, "the first account cannot move up")
+
+        model.moveAccount(providerID: .antigravity, sourceID: "antigravity.home.jp", offset: -1)
+        let reordered = ["antigravity.home.jp", AntigravityAccount.defaultSourceID]
+        XCTAssertEqual(model.accountToggles(for: .antigravity).map(\.sourceID), reordered)
+        XCTAssertEqual(model.accounts(for: .antigravity).map(\.sourceID), reordered)
+        XCTAssertEqual(model.accountMenuValues(for: preference).map(\.value), defaultFirst.reversed())
+        let menuQuota = try XCTUnwrap(model.menuQuota(for: preference))
+        XCTAssertTrue(
+            snapshot.accounts[1].quotas.contains(menuQuota),
+            "the first account supplies the provider's menu value"
+        )
+
+        model.setAccountEnabled(false, providerID: .antigravity, sourceID: AntigravityAccount.defaultSourceID)
+        XCTAssertEqual(model.accountToggles(for: .antigravity).map(\.sourceID), reordered, "a disabled account keeps its place")
+        await model.stop()
+        let saved = await store.load()
+        XCTAssertEqual(saved.accountOrder, reordered)
+    }
+
     func testCodexMenuDistinguishesMissingAndStaleAccountValues() async throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let primarySnapshot = makeSnapshot(providerID: .codex, percentage: 10)

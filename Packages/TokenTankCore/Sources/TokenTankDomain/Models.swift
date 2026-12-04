@@ -592,17 +592,22 @@ public struct UserPreferences: Codable, Equatable, Sendable {
     /// Accounts the user removed from the list. Their sign-in stays where the official tool
     /// keeps it; Token Jar neither collects nor lists them until they are added again.
     public var removedAccountSourceIDs: Set<String>
+    /// Account source IDs in the order the user arranged them in Settings. Listed accounts come
+    /// first in this order; accounts not listed follow in their default order.
+    public var accountOrder: [String]
 
     public init(
         providers: [ProviderPreference] = UserPreferences.defaults,
         showsMenuBarPercentSign: Bool = true,
         disabledAccounts: [DisabledAccount] = [],
-        removedAccountSourceIDs: Set<String> = []
+        removedAccountSourceIDs: Set<String> = [],
+        accountOrder: [String] = []
     ) {
         self.providers = providers
         self.showsMenuBarPercentSign = showsMenuBarPercentSign
         self.disabledAccounts = disabledAccounts
         self.removedAccountSourceIDs = removedAccountSourceIDs
+        self.accountOrder = accountOrder
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -610,6 +615,7 @@ public struct UserPreferences: Codable, Equatable, Sendable {
         case showsMenuBarPercentSign
         case disabledAccounts
         case removedAccountSourceIDs
+        case accountOrder
     }
 
     public var disabledAccountSourceIDs: Set<String> {
@@ -641,7 +647,8 @@ public struct UserPreferences: Codable, Equatable, Sendable {
             removedAccountSourceIDs: try container.decodeIfPresent(
                 Set<String>.self,
                 forKey: .removedAccountSourceIDs
-            ) ?? []
+            ) ?? [],
+            accountOrder: try container.decodeIfPresent([String].self, forKey: .accountOrder) ?? []
         )
     }
 
@@ -667,13 +674,17 @@ public struct UserPreferences: Codable, Equatable, Sendable {
             )
         }
         var seenAccounts = Set<String>()
+        var orderedAccounts = Set<String>()
         return UserPreferences(
             providers: normalizedProviders,
             showsMenuBarPercentSign: showsMenuBarPercentSign,
             disabledAccounts: disabledAccounts.filter {
                 !removedAccountSourceIDs.contains($0.sourceID) && seenAccounts.insert($0.sourceID).inserted
             },
-            removedAccountSourceIDs: removedAccountSourceIDs
+            removedAccountSourceIDs: removedAccountSourceIDs,
+            accountOrder: accountOrder.filter {
+                !removedAccountSourceIDs.contains($0) && orderedAccounts.insert($0).inserted
+            }
         )
     }
 

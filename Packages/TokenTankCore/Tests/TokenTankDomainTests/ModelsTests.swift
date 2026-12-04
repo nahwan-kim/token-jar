@@ -110,6 +110,14 @@ struct ModelsTests {
             from: Data(#"{"providers":[{"providerID":"claude","isVisible":false,"order":0}]}"#.utf8)
         )
         #expect(legacy.removedAccountSourceIDs.isEmpty)
+        #expect(legacy.accountOrder.isEmpty)
+        let ordered = UserPreferences(accountOrder: ["antigravity.home.jp", "antigravity.agy", "antigravity.home.jp"])
+        let decodedOrder = try JSONDecoder().decode(UserPreferences.self, from: JSONEncoder().encode(ordered))
+        #expect(decodedOrder == ordered)
+        #expect(decodedOrder.normalized().accountOrder == ["antigravity.home.jp", "antigravity.agy"])
+        var removed = ordered
+        removed.removedAccountSourceIDs = ["antigravity.home.jp"]
+        #expect(removed.normalized().accountOrder == ["antigravity.agy"], "a removed account leaves the order")
         #expect(legacy.normalized().hiddenProviderIDs == [.claude])
 
         let work = DisabledAccount(providerID: .codex, sourceID: "codex.home.work")

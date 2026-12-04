@@ -426,8 +426,8 @@ private final class DisabledLaunchAtLoginService: LaunchAtLoginServicing {
 
 @MainActor
 enum CodexAccountPresentation {
-    static func accounts(for state: CollectionState) -> [ProviderAccountSnapshot] {
-        let accounts = ordered(state.snapshot?.accounts ?? [])
+    static func accounts(for state: CollectionState, order: [String] = []) -> [ProviderAccountSnapshot] {
+        let accounts = ordered(state.snapshot?.accounts ?? [], order: order)
         let failure: CollectionError
         let failedAt: Date?
         switch state {
@@ -453,23 +453,30 @@ enum CodexAccountPresentation {
         }
     }
 
-    static func ordered(_ accounts: [ProviderAccountSnapshot]) -> [ProviderAccountSnapshot] {
-        accounts.sorted { lhs, rhs in
-            let lhsRank = rank(for: lhs.sourceID)
-            let rhsRank = rank(for: rhs.sourceID)
-            if lhsRank == rhsRank {
+    /// Accounts the user arranged (`order`) first in that order, then the rest: the default
+    /// sign-in, the historical secondary Codex home, then others by source ID.
+    static func ordered(_ accounts: [ProviderAccountSnapshot], order: [String] = []) -> [ProviderAccountSnapshot] {
+        let positions = Dictionary(order.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+        return accounts.sorted { lhs, rhs in
+            let lhsKey = (positions[lhs.sourceID] ?? Int.max, rank(for: lhs.sourceID))
+            let rhsKey = (positions[rhs.sourceID] ?? Int.max, rank(for: rhs.sourceID))
+            if lhsKey == rhsKey {
                 return lhs.sourceID < rhs.sourceID
             }
-            return lhsRank < rhsRank
+            return lhsKey < rhsKey
         }
     }
 
     /// Accounts shown as separate cards: every Codex account, and other providers only when
     /// more than one sign-in was found (a single sign-in keeps the provider-level layout).
-    static func cardAccounts(providerID: ProviderID, state: CollectionState) -> [ProviderAccountSnapshot] {
+    static func cardAccounts(
+        providerID: ProviderID,
+        state: CollectionState,
+        order: [String] = []
+    ) -> [ProviderAccountSnapshot] {
         let count = state.snapshot?.accounts.count ?? 0
         guard providerID == .codex ? count > 0 : count > 1 else { return [] }
-        return accounts(for: state)
+        return accounts(for: state, order: order)
     }
 
     static func identity(for account: ProviderAccountSnapshot, locale: Locale) -> String {
@@ -906,7 +913,11 @@ final class AppModel: ObservableObject {
 
     /// Per-account cards of a provider, in display order; empty for a single-sign-in provider.
     func accounts(for providerID: ProviderID) -> [ProviderAccountSnapshot] {
-        CodexAccountPresentation.cardAccounts(providerID: providerID, state: states[providerID] ?? .neverLoaded)
+        CodexAccountPresentation.cardAccounts(
+            providerID: providerID,
+            state: states[providerID] ?? .neverLoaded,
+            order: preferences.accountOrder
+        )
     }
 
     func codexAccounts() -> [ProviderAccountSnapshot] {
@@ -1065,7 +1076,7 @@ final class AppModel: ObservableObject {
         let placeholders = disabled.map {
             ProviderAccountSnapshot(sourceID: $0.sourceID, quotas: [], accountEmail: $0.accountEmail)
         }
-        let accounts = CodexAccountPresentation.ordered(collected + placeholders)
+        let accounts = CodexAccountPresentation.ordered(collected + placeholders, order: preferences.accountOrder)
         return accounts.map { account in
             let isEnabled = !disabledIDs.contains(account.sourceID)
             let canToggle = !isEnabled || collected.count > 1
@@ -1104,6 +1115,23 @@ final class AppModel: ObservableObject {
         persistPreferences()
         applyAccountFilter()
         updateCollectionFilters(recollect: enabled ? providerID : nil)
+    }
+
+    /// Moves an account one place up (`offset` -1) or down (+1) among its provider's accounts in
+    /// Settings. The popup cards and menu bar values follow the same order, so the first account
+    /// also supplies the provider's single menu value.
+    func moveAccount(providerID: ProviderID, sourceID: String, offset: Int) {
+        guard !isStopping else { return }
+        var sourceIDs = accountToggles(for: providerID).map(\.sourceID)
+        guard let index = sourceIDs.firstIndex(of: sourceID) else { return }
+        let target = index + offset
+        guard sourceIDs.indices.contains(target) else { return }
+        sourceIDs.swapAt(index, target)
+        var next = preferences
+        // Same-provider accounts not listed now (signed out for a moment) stay after the arranged ones.
+        next.accountOrder = sourceIDs + next.accountOrder.filter { !sourceIDs.contains($0) }
+        preferences = next.normalized()
+        persistPreferences()
     }
 
     /// Removes a `~/.codex-<name>`, `~/.claude-<name>` or `~/.agy-<name>` account from the list. Its sign-in
@@ -1304,7 +1332,7 @@ final class AppModel: ObservableObject {
         let quotas: [RawQuotaItem]
         if snapshot.quotas.isEmpty, !snapshot.accounts.isEmpty {
             var seen: Set<RawQuotaID> = []
-            quotas = CodexAccountPresentation.ordered(snapshot.accounts)
+            quotas = CodexAccountPresentation.ordered(snapshot.accounts, order: preferences.accountOrder)
                 .flatMap(\.quotas)
                 .filter { seen.insert($0.id).inserted }
         } else {
