@@ -312,6 +312,7 @@ struct TerminalAccountSignInService: AccountSignInServicing {
             echo \(hint)
             echo
             export \(variable)=\(path)
+            export \(AgyCLIUsageReader.fileTokenStorageVariable)=1
             mkdir -p -m 700 -- "$\(variable)" || exit 1
             \(command)
             if [ -f "$\(variable)/\(signInFile)" ]; then

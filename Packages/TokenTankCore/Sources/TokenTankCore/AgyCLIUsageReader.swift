@@ -52,6 +52,9 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
     /// Where agy keeps a file sign-in inside its `HOME` (agy 1.5.x).
     public static let signInFileDirectories = [".gemini", "antigravity-cli"]
     public static let signInFileName = "antigravity-oauth-token"
+    /// Makes agy keep its sign-in in that file only. Without it agy first tries the Keychain, and
+    /// under a `HOME` with no login Keychain macOS answers with a "Keychain Not Found" dialog.
+    public static let fileTokenStorageVariable = "AGY_CLI_FORCE_FILE_TOKEN_STORAGE"
     /// `security` exits with `errSecItemNotFound` truncated to its low byte.
     private static let itemNotFoundExitStatus: Int32 = 44
 
@@ -136,7 +139,7 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
         }) else {
             throw CollectionError(kind: .sourceUnavailable, diagnosticCode: "antigravity.agy.executable-missing")
         }
-        let run = try await runAgy(executable, homeDirectory: account.homeDirectory)
+        let run = try await runAgy(executable, account: account)
         do {
             let usage = try Self.usageData(from: run)
             rejectedSignIns[account.sourceID] = nil
@@ -193,12 +196,13 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
     /// The log goes to `/dev/null` so the CLI writes no file Token Jar has to bound.
     static let arguments = ["--output-format", "json", "--log-file", "/dev/null", "-p", "/usage"]
 
-    static func environment(homeDirectory: URL, workingDirectory: URL) -> [String: String] {
+    /// A `~/.agy-<name>` account (`fileTokenStorage`) also keeps its token refreshes in its file.
+    static func environment(homeDirectory: URL, workingDirectory: URL, fileTokenStorage: Bool) -> [String: String] {
         let username = NSUserName()
         // No GEMINI_API_KEY or other overrides: agy must answer from its own sign-in under HOME.
         // No /usr/bin: agy starts a browser sign-in through `open` from PATH, and only a person can
         // finish that sign-in, so it fails with a sign-in prompt instead. /usage needs no other tool.
-        return [
+        var environment = [
             "HOME": homeDirectory.path,
             "USER": username,
             "LOGNAME": username,
@@ -209,6 +213,8 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
             "NO_COLOR": "1",
             "LANG": "en_US.UTF-8",
         ]
+        if fileTokenStorage { environment[fileTokenStorageVariable] = "1" }
+        return environment
     }
 
     /// The modification stamp of agy's sign-in item, or `nil` when the CLI is not signed in.
@@ -357,7 +363,7 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
         return attributes
     }
 
-    private func runAgy(_ executable: URL, homeDirectory: URL) async throws -> BoundedRun {
+    private func runAgy(_ executable: URL, account: Account) async throws -> BoundedRun {
         // mkdtemp creates a new owner-only (0700) directory atomically and fails rather than reuse a path.
         var template = Array(
             workingDirectoryParent.appendingPathComponent("TokenTank-Agy-XXXXXXXX").path.utf8CString
@@ -372,7 +378,11 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
         process.executableURL = executable
         process.arguments = Self.arguments
         process.currentDirectoryURL = directory
-        process.environment = Self.environment(homeDirectory: homeDirectory, workingDirectory: directory)
+        process.environment = Self.environment(
+            homeDirectory: account.homeDirectory,
+            workingDirectory: directory,
+            fileTokenStorage: account.sourceID != AntigravityAccount.defaultSourceID
+        )
         return try await Self.runBounded(process, timeout: timeout, diagnosticPrefix: "antigravity.agy")
     }
 

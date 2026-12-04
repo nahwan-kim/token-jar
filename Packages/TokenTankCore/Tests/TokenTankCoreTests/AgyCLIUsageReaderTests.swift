@@ -217,7 +217,8 @@ struct AgyCLIUsageReaderTests {
     func pathHasNoOpen() {
         let environment = AgyCLIUsageReader.environment(
             homeDirectory: URL(fileURLWithPath: "/home"),
-            workingDirectory: URL(fileURLWithPath: "/work")
+            workingDirectory: URL(fileURLWithPath: "/work"),
+            fileTokenStorage: false
         )
         let path = (environment["PATH"] ?? "").split(separator: ":").map(String.init)
         #expect(!path.isEmpty)
@@ -422,7 +423,7 @@ struct AgyCLIUsageReaderTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let executable = try makeExecutable(
             in: directory,
-            body: "printf '%s\\n' \"$HOME\" >> '\(directory.path)/homes'\nprintf '%s\\n' '\(envelope)'"
+            body: "printf '%s %s\\n' \"$HOME\" \"${AGY_CLI_FORCE_FILE_TOKEN_STORAGE:-keychain}\" >> '\(directory.path)/homes'\nprintf '%s\\n' '\(envelope)'"
         )
         let work = directory.appendingPathComponent(".agy-work", isDirectory: true)
         let other = directory.appendingPathComponent(".agy-other", isDirectory: true)
@@ -444,7 +445,9 @@ struct AgyCLIUsageReaderTests {
 
         #expect(reads.map(\.sourceID) == [AntigravityAccount.defaultSourceID, "antigravity.home.work"])
         #expect(reads.allSatisfy { $0.data != nil && $0.failure == nil })
-        #expect(homes(in: directory) == [directory.path, work.path])
+        // Only the default account may use the Keychain; a folder account's refresh writing there
+        // makes macOS show "Keychain Not Found", since that HOME has no login Keychain.
+        #expect(homes(in: directory) == ["\(directory.path) keychain", "\(work.path) 1"])
         #expect(launches(in: directory).allSatisfy { $0 == AgyCLIUsageReader.arguments })
     }
 
