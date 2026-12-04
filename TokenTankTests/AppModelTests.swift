@@ -1772,6 +1772,15 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(QuotaDisplayFormatter.name(for: quotas[3], locale: Locale(identifier: "ko_KR")), "Claude/GPT 주간")
         XCTAssertEqual(QuotaDisplayFormatter.resetWindow(for: quotas[0]), .fiveHour)
         XCTAssertEqual(QuotaDisplayFormatter.resetWindow(for: quotas[1]), .weekly)
+        let argon = quota("argon-weekly", "argon.weekly", group: "Gemini 4 Argon")
+        let geminiDaily = quota("gemini-daily", "gemini.daily", group: "Gemini")
+        XCTAssertEqual(
+            QuotaDisplayFormatter.quotaRows(Array(quotas.prefix(2)) + [geminiDaily] + Array(quotas.suffix(2)) + [argon])
+                .map { $0.map(\.id.rawValue) },
+            [["gemini-5h", "gemini-weekly"], ["gemini-daily"], ["3p-5h", "3p-weekly"], ["argon-weekly"]]
+        )
+        XCTAssertEqual(QuotaDisplayFormatter.antigravityWindowName(for: quotas[2], locale: english), "5-hour")
+        XCTAssertEqual(QuotaDisplayFormatter.antigravityWindowName(for: quotas[3], locale: Locale(identifier: "ko_KR")), "주간")
     }
 
     func testQuotaDisplayValuesUseReadableNumbersAndUnits() {

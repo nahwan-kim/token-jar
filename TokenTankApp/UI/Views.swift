@@ -539,13 +539,13 @@ private struct AccountDetailView: View {
                                    refreshedAt: account.refreshedAt ?? fallbackRefreshedAt,
                                    now: now, identifierPrefix: accessibilityID)
             } else {
-                ForEach(QuotaDisplayFormatter.displayedQuotas(account.quotas, providerID: providerID)) { quota in
-                    QuotaValueView(
-                        quota: quota,
-                        refreshedAt: account.refreshedAt ?? fallbackRefreshedAt,
-                        now: now,
-                        identifierPrefix: accessibilityID
+                VStack(alignment: .leading, spacing: 6) {
+                    let rows = QuotaDisplayFormatter.quotaRows(
+                        QuotaDisplayFormatter.displayedQuotas(account.quotas, providerID: providerID)
                     )
+                    ForEach(rows, id: \.first?.id) { row in
+                        quotaRow(row)
+                    }
                 }
             }
         }
@@ -564,6 +564,23 @@ private struct AccountDetailView: View {
         return account.hasData
             ? StatusPresentation(title: "state.fresh", tint: .green)
             : StatusPresentation(title: "state.unavailable", tint: .secondary)
+    }
+
+    /// A paired Antigravity row reads "Gemini 5-hour | Weekly": only the first tile names the
+    /// model group, so the half-width tiles keep room for the countdown and percentage.
+    private func quotaRow(_ row: [RawQuotaItem]) -> some View {
+        HStack(alignment: .top, spacing: 6) {
+            ForEach(Array(row.enumerated()), id: \.element.id) { index, quota in
+                QuotaValueView(
+                    quota: quota,
+                    refreshedAt: account.refreshedAt ?? fallbackRefreshedAt,
+                    now: now,
+                    identifierPrefix: accessibilityID,
+                    title: index > 0 ? QuotaDisplayFormatter.antigravityWindowName(for: quota, locale: locale) : nil
+                )
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 }
 
@@ -802,11 +819,13 @@ struct QuotaValueView: View {
     let refreshedAt: Date
     let now: Date
     var identifierPrefix: String? = nil
+    /// Shorter on-screen name when the surrounding row already names the group.
+    var title: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(verbatim: QuotaDisplayFormatter.name(for: quota, locale: locale))
+                Text(verbatim: title ?? QuotaDisplayFormatter.name(for: quota, locale: locale))
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
@@ -817,6 +836,8 @@ struct QuotaValueView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                        // In a half-width tile the countdown gives way before the name or value.
+                        .layoutPriority(-1)
                         .accessibilityIdentifier("field.reset")
                 }
 
@@ -826,6 +847,7 @@ struct QuotaValueView: View {
                     Text(verbatim: QuotaDisplayFormatter.percentageValue(remainingPercentage, locale: locale))
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .foregroundStyle(gaugeTint)
+                        .fixedSize()
                 } else if let remaining = QuotaDisplayFormatter.value(quota.remaining, locale: locale) {
                     Text(verbatim: remaining)
                         .font(.subheadline.weight(.semibold).monospacedDigit())
@@ -923,6 +945,20 @@ enum QuotaDisplayFormatter {
             filtered = quotas
         }
         return filtered.isEmpty ? quotas : filtered
+    }
+    /// Rows for an account card: consecutive Antigravity buckets of one model group share a row,
+    /// two at most (5-hour | weekly); every other quota gets a row of its own.
+    static func quotaRows(_ quotas: [RawQuotaItem]) -> [[RawQuotaItem]] {
+        var rows: [[RawQuotaItem]] = []
+        for quota in quotas {
+            if let group = quota.sourceFields["antigravityGroup"], let last = rows.last, last.count < 2,
+               last.last?.sourceFields["antigravityGroup"] == group {
+                rows[rows.count - 1].append(quota)
+            } else {
+                rows.append([quota])
+            }
+        }
+        return rows
     }
     static func defaultCodexQuota(_ quotas: [RawQuotaItem]) -> RawQuotaItem? {
         quotas.first { isCodexWindowQuota($0) && !isCodexSparkQuota($0) && codexWindowMinutes($0) == 10_080 }
@@ -1289,15 +1325,8 @@ enum QuotaDisplayFormatter {
             }
             return window
         }
-        if let group = quota.sourceFields["antigravityGroup"] {
-            let window: String
-            if quota.originalName.hasSuffix(".5h") {
-                window = korean ? "5시간" : "5-hour"
-            } else if quota.originalName.hasSuffix(".weekly") {
-                window = korean ? "주간" : "Weekly"
-            } else {
-                window = readableName(quota.sourceFields["window"] ?? "", locale: locale)
-            }
+        if let group = quota.sourceFields["antigravityGroup"],
+           let window = antigravityWindowName(for: quota, locale: locale) {
             return "\(group) \(window)"
         }
         switch quota.originalName {
@@ -1322,6 +1351,15 @@ enum QuotaDisplayFormatter {
             return korean ? "주간" : "Weekly"
         }
         return nil
+    }
+
+    /// The window part of an Antigravity bucket name ("5-hour", "Weekly"), or nil for other quotas.
+    static func antigravityWindowName(for quota: RawQuotaItem, locale: Locale) -> String? {
+        guard quota.sourceFields["antigravityGroup"] != nil else { return nil }
+        let korean = (locale.language.languageCode?.identifier ?? "en") == "ko"
+        if quota.originalName.hasSuffix(".5h") { return korean ? "5시간" : "5-hour" }
+        if quota.originalName.hasSuffix(".weekly") { return korean ? "주간" : "Weekly" }
+        return readableName(quota.sourceFields["window"] ?? "", locale: locale)
     }
 
     private static func readableNamePath(_ raw: String, locale: Locale) -> String {
