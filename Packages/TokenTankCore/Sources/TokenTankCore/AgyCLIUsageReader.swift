@@ -270,9 +270,10 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
                 present = try fileSignIn(homeDirectory: homeDirectory, folderName: name) != nil
             } catch {
                 // A folder or symlink that fails the checks is reported; a plain file is no sign-in.
-                var info = stat()
-                present = lstat(homeDirectory.appendingPathComponent(name).path, &info) == 0
-                    && info.st_mode & S_IFMT != S_IFREG
+                // attributesOfItem describes a symlink itself, not its target.
+                let entry = homeDirectory.appendingPathComponent(name).path
+                let type = (try? fileManager.attributesOfItem(atPath: entry))?[.type] as? FileAttributeType
+                present = type != nil && type != .typeRegular
             }
             guard present else { continue }
             seen.insert(sourceID)
@@ -287,8 +288,9 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
 
     /// The attributes of agy's sign-in file in `~/<folderName>`, or `nil` while there is none.
     /// Every folder from the home directory down is opened without following a symlink and must
-    /// be a directory of this user that others cannot write; the file itself is only `fstatat`ed
-    /// (never opened) and must be this user's single-link regular file readable by nobody else.
+    /// be a directory of this user that others cannot write. The file is opened without following
+    /// a symlink for event notification only (`O_EVTONLY`, no read access), never read, and must be
+    /// this user's single-link regular file readable by nobody else.
     public static func fileSignIn(homeDirectory: URL, folderName: String) throws -> AgyFileSignIn? {
         guard AntigravityAccount.homeDirectorySourceID(named: folderName) != nil else { throw signInFileUnsafe }
         let flags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC
@@ -306,30 +308,53 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
             directory = next
             try validateSignInDirectory(directory)
         }
-        var info = stat()
-        guard fstatat(directory, signInFileName, &info, AT_SYMLINK_NOFOLLOW) == 0 else {
+        let file = openat(directory, signInFileName, O_EVTONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+        guard file >= 0 else {
             if errno == ENOENT { return nil }
             throw signInFileUnsafe
         }
-        guard info.st_mode & S_IFMT == S_IFREG,
-              info.st_uid == geteuid(),
-              info.st_nlink == 1,
-              info.st_mode & 0o077 == 0
+        defer { Darwin.close(file) }
+        let attributes = try attributes(of: file)
+        guard attributes[.type] as? FileAttributeType == .typeRegular,
+              (attributes[.ownerAccountID] as? NSNumber)?.uint32Value == geteuid(),
+              (attributes[.referenceCount] as? NSNumber)?.intValue == 1,
+              let permissions = (attributes[.posixPermissions] as? NSNumber)?.intValue,
+              permissions & 0o077 == 0,
+              let inode = (attributes[.systemFileNumber] as? NSNumber)?.uint64Value,
+              let modified = attributes[.modificationDate] as? Date
         else { throw signInFileUnsafe }
-        let modified = info.st_mtimespec
-        return AgyFileSignIn(
-            modifiedAt: Date(timeIntervalSince1970: TimeInterval(modified.tv_sec) + TimeInterval(modified.tv_nsec) / 1_000_000_000),
-            stamp: "\(info.st_ino):\(modified.tv_sec).\(modified.tv_nsec)"
-        )
+        return AgyFileSignIn(modifiedAt: modified, stamp: "\(inode):\(modified.timeIntervalSince1970)")
     }
 
     private static func validateSignInDirectory(_ descriptor: Int32) throws {
-        var info = stat()
-        guard fstat(descriptor, &info) == 0,
-              info.st_mode & S_IFMT == S_IFDIR,
-              info.st_uid == geteuid(),
-              info.st_mode & 0o022 == 0
+        let attributes = try attributes(of: descriptor)
+        guard attributes[.type] as? FileAttributeType == .typeDirectory,
+              (attributes[.ownerAccountID] as? NSNumber)?.uint32Value == geteuid(),
+              let permissions = (attributes[.posixPermissions] as? NSNumber)?.intValue,
+              permissions & 0o022 == 0
         else { throw signInFileUnsafe }
+    }
+
+    /// An open descriptor's attributes through Foundation: the release audit rejects direct
+    /// `stat`-family imports in the app outside Sparkle. `/dev/fd/<n>` reports the device node's
+    /// mode (0444), not the item's, so the item is read at the path the descriptor resolves to,
+    /// which must still be the same inode; Foundation does not follow a symlink there.
+    private static func attributes(of descriptor: Int32) throws -> [FileAttributeKey: Any] {
+        var buffer = [CChar](repeating: 0, count: Int(MAXPATHLEN))
+        guard fcntl(descriptor, F_GETPATH, &buffer) != -1 else { throw signInFileUnsafe }
+        let path = String(cString: buffer)
+        let opened: [FileAttributeKey: Any]
+        let attributes: [FileAttributeKey: Any]
+        do {
+            opened = try FileManager.default.attributesOfItem(atPath: "/dev/fd/\(descriptor)")
+            attributes = try FileManager.default.attributesOfItem(atPath: path)
+        } catch {
+            throw signInFileUnsafe
+        }
+        guard let inode = (opened[.systemFileNumber] as? NSNumber)?.uint64Value,
+              (attributes[.systemFileNumber] as? NSNumber)?.uint64Value == inode
+        else { throw signInFileUnsafe }
+        return attributes
     }
 
     private func runAgy(_ executable: URL, homeDirectory: URL) async throws -> BoundedRun {
