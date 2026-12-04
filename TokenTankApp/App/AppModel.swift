@@ -65,7 +65,8 @@ struct AccountToggle: Equatable, Identifiable, Sendable {
     let isEnabled: Bool
     /// False for the last enabled account: the provider toggle turns a provider off.
     let canToggle: Bool
-    /// True for a `~/.codex-<name>` or `~/.claude-<name>` account that is not the last enabled one.
+    /// True for a `~/.codex-<name>`, `~/.claude-<name>` or `~/.agy-<name>` account that is not the
+    /// last enabled one.
     var canRemove = false
     /// The home-directory folder of a removable account, e.g. ".codex-work".
     var directoryName: String?
@@ -73,10 +74,11 @@ struct AccountToggle: Equatable, Identifiable, Sendable {
     var id: String { sourceID }
 }
 
-/// A sign-in folder Token Jar can add or remove: `~/.codex-<name>` or `~/.claude-<name>`.
-/// The default sign-ins and `CODEX_HOME`/`CLAUDE_CONFIG_DIR` locations are not managed.
+/// A sign-in folder Token Jar can add or remove: `~/.codex-<name>`, `~/.claude-<name>`, or
+/// `~/.agy-<name>` (agy's `HOME`). The default sign-ins and `CODEX_HOME`/`CLAUDE_CONFIG_DIR`
+/// locations are not managed.
 struct AccountDirectory: Equatable, Sendable {
-    static let providers: [ProviderID] = [.codex, .claude]
+    static let providers: [ProviderID] = [.codex, .claude, .antigravity]
 
     let providerID: ProviderID
     let name: String
@@ -93,7 +95,9 @@ struct AccountDirectory: Equatable, Sendable {
             sourceID = CodexAccountSource.homeDirectory(named: ".codex-\(name)")?.id
         case .claude:
             sourceID = ClaudeAccount.homeDirectorySourceID(named: ".claude-\(name)")
-        case .grok, .cursor, .doubao, .antigravity:
+        case .antigravity:
+            sourceID = AntigravityAccount.homeDirectorySourceID(named: "\(AntigravityAccount.homeDirectoryPrefix)\(name)")
+        case .grok, .cursor, .doubao:
             sourceID = nil
         }
         guard let sourceID else { return nil }
@@ -112,6 +116,8 @@ struct AccountDirectory: Equatable, Sendable {
             name = String(sourceID.dropFirst("codex.home.".count))
         case .claude where sourceID.hasPrefix("\(ClaudeAccount.defaultSourceID).claude-"):
             name = String(sourceID.dropFirst("\(ClaudeAccount.defaultSourceID).claude-".count))
+        case .antigravity where sourceID.hasPrefix("antigravity.home."):
+            name = String(sourceID.dropFirst("antigravity.home.".count))
         default:
             return nil
         }
@@ -123,7 +129,11 @@ struct AccountDirectory: Equatable, Sendable {
 
     /// The folder name under the home directory, e.g. ".codex-work".
     var directoryName: String {
-        providerID == .codex ? ".codex-\(name)" : ".claude-\(name)"
+        switch providerID {
+        case .codex: ".codex-\(name)"
+        case .antigravity: "\(AntigravityAccount.homeDirectoryPrefix)\(name)"
+        default: ".claude-\(name)"
+        }
     }
 }
 
@@ -156,7 +166,7 @@ protocol AccountSignInServicing: Sendable {
     func waitForSignIn(_ directory: AccountDirectory, since: Date) async -> Bool
 }
 
-/// Runs `codex login` or `claude auth login` for the folder in a new Terminal window.
+/// Runs `codex login`, `claude auth login`, or agy with the folder as `HOME` in a new Terminal window.
 struct TerminalAccountSignInService: AccountSignInServicing {
     private static let pollInterval: Duration = .seconds(2)
     private static let signInTimeout: TimeInterval = 15 * 60
@@ -224,9 +234,12 @@ struct TerminalAccountSignInService: AccountSignInServicing {
 
     /// Codex: `auth.json` from the file credential store. Claude: `.credentials.json`, or an
     /// `oauthAccount` record in `.claude.json`; that file alone appears before sign-in finishes.
+    /// Antigravity: agy's sign-in file, checked by its attributes only without following symlinks.
     private func isSignedIn(_ directory: AccountDirectory) -> Bool {
         let path = path(of: directory)
         switch directory.providerID {
+        case .antigravity:
+            return agySignIn(directory) != nil
         case .codex:
             return FileManager.default.fileExists(atPath: "\(path)/auth.json")
         case .claude:
@@ -239,13 +252,14 @@ struct TerminalAccountSignInService: AccountSignInServicing {
                 let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
             else { return false }
             return root["oauthAccount"] is [String: Any]
-        case .grok, .cursor, .doubao, .antigravity:
+        case .grok, .cursor, .doubao:
             return false
         }
     }
 
     /// When the newest sign-in file of the folder was last written.
     private func signInWrittenAt(_ directory: AccountDirectory) -> Date? {
+        if directory.providerID == .antigravity { return agySignIn(directory)?.modifiedAt }
         let path = path(of: directory)
         let names = switch directory.providerID {
         case .codex: ["auth.json"]
@@ -257,6 +271,10 @@ struct TerminalAccountSignInService: AccountSignInServicing {
         }.max()
     }
 
+    private func agySignIn(_ directory: AccountDirectory) -> AgyFileSignIn? {
+        try? AgyCLIUsageReader.fileSignIn(homeDirectory: homeDirectory, folderName: directory.directoryName)
+    }
+
     private func signInScript(for directory: AccountDirectory, locale: Locale) -> String {
         let path = Self.shellQuoted(path(of: directory))
         let variable: String
@@ -266,6 +284,11 @@ struct TerminalAccountSignInService: AccountSignInServicing {
             variable = "CODEX_HOME"
             command = "\(executable(CodexAppServerUsageReader.defaultExecutableCandidates, fallback: "codex")) "
                 + "login -c 'cli_auth_credentials_store=\"file\"'"
+        case .antigravity:
+            // agy keeps a sign-in made under another HOME in a file in that folder. It stays open
+            // as a chat after the browser sign-in, so the result is the sign-in file, not its exit.
+            variable = "HOME"
+            command = executable(AgyCLIUsageReader.defaultExecutableCandidates(homeDirectory: homeDirectory), fallback: "agy")
         default:
             variable = "CLAUDE_CONFIG_DIR"
             command = "\(executable(ClaudeCLIAuthRefresher.defaultExecutableCandidates(homeDirectory: homeDirectory), fallback: "claude")) "
@@ -279,6 +302,26 @@ struct TerminalAccountSignInService: AccountSignInServicing {
         ))
         let done = Self.shellQuoted(strings.localizedString(forKey: "settings.account.add.terminal_done", value: nil, table: nil))
         let failed = Self.shellQuoted(strings.localizedString(forKey: "settings.account.add.terminal_failed", value: nil, table: nil))
+        if directory.providerID == .antigravity {
+            let hint = Self.shellQuoted(strings.localizedString(forKey: "settings.account.add.terminal_agy_hint", value: nil, table: nil))
+            let signInFile = (AgyCLIUsageReader.signInFileDirectories + [AgyCLIUsageReader.signInFileName]).joined(separator: "/")
+            return """
+            #!/bin/zsh
+            rm -f -- "$0"
+            echo \(title)
+            echo \(hint)
+            echo
+            export \(variable)=\(path)
+            mkdir -p -m 700 -- "$\(variable)" || exit 1
+            \(command)
+            if [ -f "$\(variable)/\(signInFile)" ]; then
+              echo; echo \(done)
+            else
+              echo; echo \(failed)
+            fi
+
+            """
+        }
         return """
         #!/bin/zsh
         rm -f -- "$0"
@@ -445,7 +488,9 @@ enum CodexAccountPresentation {
     }
 
     private static func isDefaultSource(_ sourceID: String) -> Bool {
-        sourceID == CodexAccountSource.primary.id || sourceID == ClaudeAccount.defaultSourceID
+        sourceID == CodexAccountSource.primary.id
+            || sourceID == ClaudeAccount.defaultSourceID
+            || sourceID == AntigravityAccount.defaultSourceID
     }
 
     private static func rank(for sourceID: String) -> Int {
@@ -1005,7 +1050,7 @@ final class AppModel: ObservableObject {
         states = rawStates.mapValues { $0.excludingAccounts(excluded) }
     }
 
-    /// Account rows for providers that collect several sign-ins (Codex, Claude): every known
+    /// Account rows for providers that collect several sign-ins (Codex, Claude, Antigravity): every known
     /// account, so removing one leaves the others listed. The last enabled account cannot be
     /// turned off or removed; turning the provider off is the provider toggle's job. A
     /// disabled account is always listed so it can be turned back on; a removed account is
@@ -1061,7 +1106,7 @@ final class AppModel: ObservableObject {
         updateCollectionFilters(recollect: enabled ? providerID : nil)
     }
 
-    /// Removes a `~/.codex-<name>` or `~/.claude-<name>` account from the list. Its sign-in
+    /// Removes a `~/.codex-<name>`, `~/.claude-<name>` or `~/.agy-<name>` account from the list. Its sign-in
     /// files stay untouched; adding the same name again lists it again.
     func removeAccount(providerID: ProviderID, sourceID: String) {
         guard
@@ -1081,7 +1126,7 @@ final class AppModel: ObservableObject {
         updateCollectionFilters()
     }
 
-    /// Adds `~/.codex-<name>` or `~/.claude-<name>`. A removed account that is still signed in
+    /// Adds `~/.codex-<name>`, `~/.claude-<name>` or `~/.agy-<name>`. A removed account that is still signed in
     /// is listed again. A missing or empty folder, or a signed-in folder that is not listed
     /// because it duplicated another account, gets the official CLI sign-in in Terminal; the
     /// provider is collected again as soon as that sign-in lands.

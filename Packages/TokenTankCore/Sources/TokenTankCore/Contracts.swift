@@ -167,9 +167,25 @@ public protocol DoubaoPlanUsageReader: Sendable {
     func readPlanUsage() async throws -> Data
 }
 
+/// One Antigravity sign-in's `/usage` result: the `command.data` object of the official CLI's
+/// `agy -p /usage --output-format json`, or why it could not be read.
+public struct AntigravityAccountRead: Equatable, Sendable {
+    public let sourceID: String
+    public let data: Data?
+    public let failure: CollectionError?
+
+    public static func success(sourceID: String, data: Data) -> AntigravityAccountRead {
+        AntigravityAccountRead(sourceID: sourceID, data: data, failure: nil)
+    }
+
+    public static func failed(sourceID: String, failure: CollectionError) -> AntigravityAccountRead {
+        AntigravityAccountRead(sourceID: sourceID, data: nil, failure: failure)
+    }
+}
+
 public protocol AntigravityUsageReader: Sendable {
-    /// The `command.data` object of the official CLI's `agy -p /usage --output-format json`.
-    func readUsage() async throws -> Data
+    /// Reads every sign-in except the given source IDs, which are neither started nor read.
+    func readAccounts(excluding sourceIDs: Set<String>) async throws -> [AntigravityAccountRead]
 }
 
 /// Machine-level events that change when collection is useful: system sleep/wake and
@@ -366,7 +382,7 @@ public struct NoDoubaoPlanUsageReader: DoubaoPlanUsageReader {
 public struct NoAntigravityUsageReader: AntigravityUsageReader {
     public init() {}
 
-    public func readUsage() async throws -> Data {
+    public func readAccounts(excluding sourceIDs: Set<String>) async throws -> [AntigravityAccountRead] {
         throw CollectionError(
             kind: .sourceUnavailable,
             diagnosticCode: "antigravity.agy.disabled"

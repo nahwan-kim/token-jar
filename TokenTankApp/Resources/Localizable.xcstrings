@@ -18,15 +18,15 @@
     "action.sign_in_agy" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign in by running agy in Terminal, then Refresh" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "터미널에서 agy를 실행해 로그인한 뒤 새로고침" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign in by running agy in Terminal (HOME=~/.agy-<name> agy for an added account), then Refresh" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "터미널에서 agy를 실행해 로그인한 뒤 새로고침 (추가한 계정은 HOME=~/.agy-<이름> agy)" } }
       }
     },
     "source.detail.antigravity" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Antigravity Gemini and Claude/GPT 5-hour and weekly limits, plus the separate Gemini 4 Argon weekly limit, from the official Antigravity CLI's read-only agy -p /usage command. agy uses and renews its own sign-in; Token Jar never reads the token. If the sign-in is missing or no longer works, run agy in Terminal and sign in, then Refresh." } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "공식 Antigravity CLI의 읽기 전용 agy -p /usage 명령으로 가져온 Gemini·Claude/GPT 5시간·주간 한도와 별도의 Gemini 4 Argon 주간 한도입니다. 로그인 사용과 갱신은 agy가 직접 하며 Token Jar는 토큰을 읽지 않습니다. 로그인이 없거나 더는 동작하지 않으면 터미널에서 agy를 실행해 로그인한 뒤 새로고침하세요." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Antigravity Gemini and Claude/GPT 5-hour and weekly limits, plus the separate Gemini 4 Argon weekly limit, from the official Antigravity CLI's read-only agy -p /usage command. agy uses and renews its own sign-in; Token Jar never reads the token. Each added account is a ~/.agy-<name> folder that agy uses as its home and keeps its sign-in in; Token Jar checks only that sign-in file's date. If the sign-in is missing or no longer works, run agy in Terminal and sign in (HOME=~/.agy-<name> agy for an added account), then Refresh." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "공식 Antigravity CLI의 읽기 전용 agy -p /usage 명령으로 가져온 Gemini·Claude/GPT 5시간·주간 한도와 별도의 Gemini 4 Argon 주간 한도입니다. 로그인 사용과 갱신은 agy가 직접 하며 Token Jar는 토큰을 읽지 않습니다. 추가한 계정은 agy가 홈 폴더로 쓰며 로그인을 보관하는 ~/.agy-<이름> 폴더이고, Token Jar는 그 로그인 파일의 날짜만 확인합니다. 로그인이 없거나 더는 동작하지 않으면 터미널에서 agy를 실행해 로그인한 뒤 새로고침하세요(추가한 계정은 HOME=~/.agy-<이름> agy)." } }
       }
     },
     "codex.weekly" : {
@@ -519,6 +519,13 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "새 ~/.claude-<이름> 폴더로 터미널에서 `claude auth login`을 엽니다. 로그인을 마치면 계정이 여기에 나타납니다. 토큰 항아리는 비밀번호나 토큰을 다루지 않습니다." } }
       }
     },
+    "settings.account.add.explanation.antigravity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Token Jar opens agy in Terminal with a new ~/.agy-<name> folder as its home. Finish the sign-in in the browser; the account appears here once agy has saved it, and you can then quit agy. Token Jar does not handle your password or tokens." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "새 ~/.agy-<이름> 폴더를 홈으로 삼아 터미널에서 agy를 엽니다. 브라우저에서 로그인을 마치면 agy가 저장한 뒤 계정이 여기에 나타나고, 그다음 agy를 종료해도 됩니다. 토큰 항아리는 비밀번호나 토큰을 다루지 않습니다." } }
+      }
+    },
     "settings.account.add.name" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -580,6 +587,13 @@
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Token Jar: %1$@ sign-in for %2$@" } },
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "토큰 항아리: %2$@ 폴더의 %1$@ 로그인" } }
+      }
+    },
+    "settings.account.add.terminal_agy_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign in in the browser agy opens. Once agy is ready, quit it (Ctrl+C) to close this sign-in." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "agy가 여는 브라우저에서 로그인하세요. agy가 준비되면 종료(Ctrl+C)해 이 로그인을 마치세요." } }
       }
     },
     "settings.account.add.terminal_done" : {

@@ -967,7 +967,88 @@ final class AppModelTests: XCTestCase {
         XCTAssertNil(AccountDirectory(providerID: .claude, sourceID: ClaudeAccount.defaultSourceID))
         XCTAssertNil(AccountDirectory(providerID: .claude, sourceID: "claude.oauth.dir-1234abcd"))
         XCTAssertEqual(AccountDirectory(providerID: .claude, sourceID: "claude.oauth.claude-work")?.name, "work")
+        XCTAssertEqual(AccountDirectory(providerID: .antigravity, name: "Work")?.sourceID, "antigravity.home.work")
+        XCTAssertEqual(AccountDirectory(providerID: .antigravity, name: "work")?.directoryName, ".agy-work")
+        XCTAssertNil(AccountDirectory(providerID: .antigravity, name: "a/b"))
+        XCTAssertNil(AccountDirectory(providerID: .antigravity, sourceID: AntigravityAccount.defaultSourceID))
+        XCTAssertEqual(AccountDirectory(providerID: .antigravity, sourceID: "antigravity.home.work")?.name, "work")
+        XCTAssertNil(AccountDirectory(providerID: .antigravity, sourceID: "claude.oauth.claude-work"))
+        XCTAssertTrue(AccountDirectory.providers.contains(.antigravity))
         XCTAssertEqual(TerminalAccountSignInService.shellQuoted("it's"), #"'it'\''s'"#)
+    }
+
+    func testAgyFolderStateFollowsTheSignInFileWithoutSymlinks() throws {
+        let home = FileManager.default.temporaryDirectory
+            .appendingPathComponent("TokenJarAgyFolder-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let service = TerminalAccountSignInService(homeDirectory: home)
+        let work = try XCTUnwrap(AccountDirectory(providerID: .antigravity, name: "work"))
+        let folder = home.appendingPathComponent(".agy-work", isDirectory: true)
+
+        XCTAssertEqual(service.folderState(of: work), .missing)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        XCTAssertEqual(service.folderState(of: work), .empty)
+        let cli = folder.appendingPathComponent(".gemini/antigravity-cli", isDirectory: true)
+        try FileManager.default.createDirectory(at: cli, withIntermediateDirectories: true)
+        XCTAssertEqual(service.folderState(of: work), .inUse, "agy files without a sign-in")
+        let token = cli.appendingPathComponent("antigravity-oauth-token")
+        try Data("synthetic".utf8).write(to: token)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: token.path)
+        XCTAssertEqual(service.folderState(of: work), .signedIn)
+
+        let linked = try XCTUnwrap(AccountDirectory(providerID: .antigravity, name: "linked"))
+        let linkedFolder = home.appendingPathComponent(".agy-linked", isDirectory: true)
+        try FileManager.default.createDirectory(at: linkedFolder, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(
+            at: linkedFolder.appendingPathComponent(".gemini"),
+            withDestinationURL: folder.appendingPathComponent(".gemini")
+        )
+        XCTAssertEqual(service.folderState(of: linked), .inUse, "a sign-in reached through a symlink is not this folder's")
+    }
+
+    func testAntigravityAccountsCanBeAddedAndToggledInSettings() async throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let quotas = makeSnapshot(providerID: .antigravity, percentage: 10).quotas
+        let snapshot = ProviderSnapshot(
+            providerID: .antigravity,
+            source: makeSnapshot(providerID: .antigravity).source,
+            accounts: [
+                ProviderAccountSnapshot(sourceID: AntigravityAccount.defaultSourceID, quotas: quotas, refreshedAt: now),
+                ProviderAccountSnapshot(sourceID: "antigravity.home.work", quotas: quotas, refreshedAt: now),
+            ],
+            refreshedAt: now
+        )
+        let adapter = TestAppAdapter(id: .antigravity, results: Array(repeating: .success(snapshot), count: 4))
+        let signIn = TestAccountSignInService()
+        let credentials = InMemoryCredentialStore()
+        let model = AppModel(
+            adapters: [adapter],
+            credentialStore: credentials,
+            preferencesStore: MemoryPreferencesStore(),
+            context: makeContext(credentials: credentials),
+            accountSignInService: signIn
+        )
+        model.ensureStarted()
+        let loaded = await eventually { model.accountToggles(for: .antigravity).count == 2 }
+        XCTAssertTrue(loaded)
+        let toggles = model.accountToggles(for: .antigravity)
+        XCTAssertEqual(toggles.map(\.sourceID), [AntigravityAccount.defaultSourceID, "antigravity.home.work"])
+        XCTAssertEqual(toggles.map(\.canRemove), [false, true])
+        XCTAssertEqual(toggles.map(\.directoryName), [nil, ".agy-work"])
+        XCTAssertEqual(model.accounts(for: .antigravity).count, 2)
+
+        model.setAccountEnabled(false, providerID: .antigravity, sourceID: "antigravity.home.work")
+        XCTAssertEqual(model.preferences.disabledAccountSourceIDs, ["antigravity.home.work"])
+        XCTAssertEqual(model.accounts(for: .antigravity).count, 0, "one account left keeps the provider-level layout")
+
+        signIn.setState(.missing)
+        let started = await model.addAccount(providerID: .antigravity, name: "new")
+        XCTAssertEqual(started, .signInStarted)
+        XCTAssertEqual(signIn.startedSourceIDs, ["antigravity.home.new"])
+        XCTAssertEqual(model.pendingSignIns.map(\.directoryName), [".agy-new"])
+        model.cancelSignIn(sourceID: "antigravity.home.new")
+        await model.stop()
     }
 
     func testCodexMenuDistinguishesMissingAndStaleAccountValues() async throws {

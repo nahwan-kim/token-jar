@@ -95,4 +95,50 @@ struct AntigravityAdapterTests {
         await #expect(throws: signIn) { try await AntigravityAdapter().fetchSnapshot(context: context) }
         #expect(await network.requests.isEmpty)
     }
+
+    @Test("a single sign-in keeps the provider-level layout under the default account ID")
+    func singleAccountKeepsLayout() async throws {
+        let context = TestContextFactory.make(
+            antigravityUsage: MemoryAntigravityUsageReader(results: [.success(usage)])
+        )
+
+        let snapshot = try await AntigravityAdapter().fetchSnapshot(context: context)
+
+        #expect(snapshot.quotas.count == 5)
+        #expect(snapshot.accounts.map(\.sourceID) == [AntigravityAccount.defaultSourceID])
+        #expect(snapshot.accounts.first?.quotas == snapshot.quotas)
+    }
+
+    @Test("several sign-ins become accounts; a failed one keeps its place, disabled ones are not read")
+    func severalAccounts() async throws {
+        let required = CollectionError(
+            kind: .authenticationRejected,
+            diagnosticCode: "antigravity.agy.sign-in-required",
+            recoveryAction: .signInSourceApp
+        )
+        let reader = MemoryAntigravityUsageReader(accountResults: [
+            .success([
+                .success(sourceID: AntigravityAccount.defaultSourceID, data: usage),
+                .failed(sourceID: "antigravity.home.work", failure: required),
+                .success(sourceID: "antigravity.home.off", data: usage),
+            ]),
+            .success([
+                .failed(sourceID: AntigravityAccount.defaultSourceID, failure: required),
+                .failed(sourceID: "antigravity.home.work", failure: required),
+            ]),
+        ])
+        let context = TestContextFactory.make(
+            antigravityUsage: reader,
+            disabledAccountSourceIDs: ["antigravity.home.off"]
+        )
+
+        let snapshot = try await AntigravityAdapter().fetchSnapshot(context: context)
+        #expect(snapshot.quotas.isEmpty)
+        #expect(snapshot.accounts.map(\.sourceID) == [AntigravityAccount.defaultSourceID, "antigravity.home.work"])
+        #expect(snapshot.accounts.map(\.quotas.count) == [5, 0])
+        #expect(snapshot.accounts.map(\.failure) == [nil, required])
+        #expect(await reader.excludedSourceIDs == [["antigravity.home.off"]])
+
+        await #expect(throws: required) { try await AntigravityAdapter().fetchSnapshot(context: context) }
+    }
 }

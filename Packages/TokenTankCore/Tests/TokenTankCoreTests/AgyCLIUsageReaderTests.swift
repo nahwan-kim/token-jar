@@ -66,13 +66,36 @@ struct AgyCLIUsageReaderTests {
     ) -> AgyCLIUsageReader {
         AgyCLIUsageReader(
             executableCandidates: [executable],
-            homeDirectory: directory,
             timeout: timeout,
             workingDirectoryParent: directory,
             screenIsUnlocked: screenIsUnlocked,
-            signInStamp: { stamp.get() },
+            accounts: { [Self.defaultAccount(home: directory) { stamp.get() }] },
             now: { clock.now() }
         )
+    }
+
+    static func defaultAccount(
+        home: URL,
+        stamp: @escaping @Sendable () async throws -> String?
+    ) -> AgyCLIUsageReader.Account {
+        AgyCLIUsageReader.Account(sourceID: AntigravityAccount.defaultSourceID, homeDirectory: home, signInStamp: stamp)
+    }
+
+    /// A `~/.agy-<name>` sign-in as agy 1.5.x leaves it: an owner-only token file under `.gemini`.
+    @discardableResult
+    private func makeFileSignIn(in home: URL, folder: String) throws -> URL {
+        let directory = home.appendingPathComponent("\(folder)/.gemini/antigravity-cli", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let token = directory.appendingPathComponent("antigravity-oauth-token")
+        try Data("synthetic".utf8).write(to: token)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: token.path)
+        return token
+    }
+
+    /// The `HOME` of every agy launch, in order (the fake agy appends it to `homes`).
+    private func homes(in directory: URL) -> [String] {
+        let text = (try? String(contentsOf: directory.appendingPathComponent("homes"), encoding: .utf8)) ?? ""
+        return text.split(separator: "\n").map(String.init)
     }
 
     @Test("runs only the read-only /usage command and returns its command data")
@@ -113,15 +136,14 @@ struct AgyCLIUsageReaderTests {
         let executable = try makeExecutable(in: directory, body: "printf '%s\\n' '\(envelope)'")
         let reader = AgyCLIUsageReader(
             executableCandidates: [executable],
-            homeDirectory: directory,
             timeout: .seconds(5),
             workingDirectoryParent: directory,
             screenIsUnlocked: { true },
-            signInStamp: {
+            accounts: { [Self.defaultAccount(home: directory) {
                 // The refresh is cancelled while the lookup is in flight; the lookup still answers.
                 withUnsafeCurrentTask { $0?.cancel() }
                 return "0x01"
-            }
+            }] }
         )
 
         await #expect(throws: CancellationError.self) { try await reader.readUsage() }
@@ -248,17 +270,16 @@ struct AgyCLIUsageReaderTests {
         let lookups = SignInStamp("first", "second")
         let reader = AgyCLIUsageReader(
             executableCandidates: [executable],
-            homeDirectory: directory,
             timeout: .seconds(5),
             workingDirectoryParent: directory,
             screenIsUnlocked: { true },
-            signInStamp: {
+            accounts: { [Self.defaultAccount(home: directory) {
                 if lookups.get() == "second" {
                     withUnsafeCurrentTask { $0?.cancel() }
                     throw CancellationError()
                 }
                 return "0x01"
-            }
+            }] }
         )
 
         await #expect(throws: CancellationError.self) { try await reader.readUsage() }
@@ -395,6 +416,226 @@ struct AgyCLIUsageReaderTests {
         }
     }
 
+    @Test("each account runs agy with its own HOME, excluded accounts are never started")
+    func perAccountHome() async throws {
+        let directory = try makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let executable = try makeExecutable(
+            in: directory,
+            body: "printf '%s\\n' \"$HOME\" >> '\(directory.path)/homes'\nprintf '%s\\n' '\(envelope)'"
+        )
+        let work = directory.appendingPathComponent(".agy-work", isDirectory: true)
+        let other = directory.appendingPathComponent(".agy-other", isDirectory: true)
+        let reader = AgyCLIUsageReader(
+            executableCandidates: [executable],
+            timeout: .seconds(5),
+            workingDirectoryParent: directory,
+            screenIsUnlocked: { true },
+            accounts: {
+                [
+                    Self.defaultAccount(home: directory) { "0x01" },
+                    AgyCLIUsageReader.Account(sourceID: "antigravity.home.work", homeDirectory: work) { "1:2.3" },
+                    AgyCLIUsageReader.Account(sourceID: "antigravity.home.other", homeDirectory: other) { "4:5.6" },
+                ]
+            }
+        )
+
+        let reads = try await reader.readAccounts(excluding: ["antigravity.home.other"])
+
+        #expect(reads.map(\.sourceID) == [AntigravityAccount.defaultSourceID, "antigravity.home.work"])
+        #expect(reads.allSatisfy { $0.data != nil && $0.failure == nil })
+        #expect(homes(in: directory) == [directory.path, work.path])
+        #expect(launches(in: directory).allSatisfy { $0 == AgyCLIUsageReader.arguments })
+    }
+
+    @Test("beside a ~/.agy-<name> account, a default without a Keychain sign-in is left out")
+    func absentDefaultBesideFolderAccount() async throws {
+        let directory = try makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let executable = try makeExecutable(
+            in: directory,
+            body: "printf '%s\\n' \"$HOME\" >> '\(directory.path)/homes'\nprintf '%s\\n' '\(envelope)'"
+        )
+        let work = directory.appendingPathComponent(".agy-work", isDirectory: true)
+        let reader = AgyCLIUsageReader(
+            executableCandidates: [executable],
+            timeout: .seconds(5),
+            workingDirectoryParent: directory,
+            screenIsUnlocked: { true },
+            accounts: {
+                [
+                    Self.defaultAccount(home: directory) { nil },
+                    AgyCLIUsageReader.Account(sourceID: "antigravity.home.work", homeDirectory: work) { "1:2.3" },
+                ]
+            }
+        )
+
+        let reads = try await reader.readAccounts(excluding: [])
+
+        #expect(reads.map(\.sourceID) == ["antigravity.home.work"])
+        #expect(reads.first?.data != nil)
+        #expect(homes(in: directory) == [work.path])
+
+        let alone = AgyCLIUsageReader(
+            executableCandidates: [executable],
+            timeout: .seconds(5),
+            workingDirectoryParent: directory,
+            screenIsUnlocked: { true },
+            accounts: { [Self.defaultAccount(home: directory) { nil }] }
+        )
+        let only = try await alone.readAccounts(excluding: [])
+        #expect(only.map(\.failure) == [CollectionError(
+            kind: .externalSessionMissing,
+            diagnosticCode: "antigravity.agy.sign-in-missing",
+            recoveryAction: .signInSourceApp
+        )], "with no other account the missing sign-in is still shown")
+    }
+
+    @Test("a sign-in prompt pauses only the account that asked for it")
+    func pauseIsPerAccount() async throws {
+        let directory = try makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let executable = try makeExecutable(
+            in: directory,
+            body: """
+            printf '%s\\n' "$HOME" >> '\(directory.path)/homes'
+            case "$HOME" in
+              *.agy-work) printf '%s\\n' 'Authentication required. Please visit the URL to log in:' >&2; exit 1 ;;
+            esac
+            printf '%s\\n' '\(envelope)'
+            """
+        )
+        let work = directory.appendingPathComponent(".agy-work", isDirectory: true)
+        let clock = ManualClock()
+        let reader = AgyCLIUsageReader(
+            executableCandidates: [executable],
+            timeout: .seconds(5),
+            workingDirectoryParent: directory,
+            screenIsUnlocked: { true },
+            accounts: {
+                [
+                    Self.defaultAccount(home: directory) { "0x01" },
+                    AgyCLIUsageReader.Account(sourceID: "antigravity.home.work", homeDirectory: work) { "1:2.3" },
+                ]
+            },
+            now: { clock.now() }
+        )
+        let required = CollectionError(
+            kind: .authenticationRejected,
+            diagnosticCode: "antigravity.agy.sign-in-required",
+            recoveryAction: .signInSourceApp
+        )
+
+        let first = try await reader.readAccounts(excluding: [])
+        #expect(first.map(\.failure) == [nil, required])
+        let second = try await reader.readAccounts(excluding: [])
+        #expect(second.map(\.failure) == [nil, required])
+        #expect(second.first?.data != nil)
+        #expect(homes(in: directory) == [directory.path, work.path, directory.path], "the paused account is not started again")
+    }
+
+    @Test("a ~/.agy-<name> sign-in is the token file's attributes: present, missing, or behind a symlink")
+    func fileSignInDetection() throws {
+        let home = try makeDirectory()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let unsafe = CollectionError(kind: .unsafePath, diagnosticCode: "antigravity.agy.sign-in-file.unsafe")
+
+        #expect(try AgyCLIUsageReader.fileSignIn(homeDirectory: home, folderName: ".agy-work") == nil)
+        try FileManager.default.createDirectory(
+            at: home.appendingPathComponent(".agy-work/.gemini/antigravity-cli"),
+            withIntermediateDirectories: true
+        )
+        #expect(try AgyCLIUsageReader.fileSignIn(homeDirectory: home, folderName: ".agy-work") == nil)
+
+        let token = try makeFileSignIn(in: home, folder: ".agy-work")
+        let written = Date(timeIntervalSince1970: 1_800_000_000)
+        try FileManager.default.setAttributes([.modificationDate: written], ofItemAtPath: token.path)
+        let signIn = try #require(try AgyCLIUsageReader.fileSignIn(homeDirectory: home, folderName: ".agy-work"))
+        #expect(signIn.modifiedAt == written)
+        try FileManager.default.setAttributes([.modificationDate: written.addingTimeInterval(60)], ofItemAtPath: token.path)
+        let rewritten = try #require(try AgyCLIUsageReader.fileSignIn(homeDirectory: home, folderName: ".agy-work"))
+        #expect(rewritten.stamp != signIn.stamp)
+
+        // A symlinked parent inside the folder would let the check leave the home directory.
+        let elsewhere = try makeDirectory()
+        defer { try? FileManager.default.removeItem(at: elsewhere) }
+        try makeFileSignIn(in: elsewhere, folder: "target")
+        try FileManager.default.createDirectory(at: home.appendingPathComponent(".agy-linked"), withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(
+            at: home.appendingPathComponent(".agy-linked/.gemini"),
+            withDestinationURL: elsewhere.appendingPathComponent("target/.gemini")
+        )
+        #expect(throws: unsafe) { try AgyCLIUsageReader.fileSignIn(homeDirectory: home, folderName: ".agy-linked") }
+
+        try FileManager.default.createSymbolicLink(
+            at: home.appendingPathComponent(".agy-alias"),
+            withDestinationURL: elsewhere.appendingPathComponent("target")
+        )
+        #expect(throws: unsafe) { try AgyCLIUsageReader.fileSignIn(homeDirectory: home, folderName: ".agy-alias") }
+
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: token.path)
+        #expect(throws: unsafe) { try AgyCLIUsageReader.fileSignIn(homeDirectory: home, folderName: ".agy-work") }
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: token.path)
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o777],
+            ofItemAtPath: home.appendingPathComponent(".agy-work/.gemini").path
+        )
+        #expect(throws: unsafe) { try AgyCLIUsageReader.fileSignIn(homeDirectory: home, folderName: ".agy-work") }
+        #expect(throws: unsafe) { try AgyCLIUsageReader.fileSignIn(homeDirectory: home, folderName: "../.agy-work") }
+    }
+
+    @Test("discovery lists the default sign-in, then signed-in ~/.agy-<name> folders; an unsafe one fails without starting agy")
+    func discoveryAndUnsafeFolder() async throws {
+        let home = try makeDirectory()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let elsewhere = try makeDirectory()
+        defer { try? FileManager.default.removeItem(at: elsewhere) }
+        try makeFileSignIn(in: home, folder: ".agy-work")
+        try makeFileSignIn(in: home, folder: ".agy-Bad!")
+        try makeFileSignIn(in: elsewhere, folder: "target")
+        try FileManager.default.createDirectory(at: home.appendingPathComponent(".agy-empty"), withIntermediateDirectories: true)
+        try Data("notes".utf8).write(to: home.appendingPathComponent(".agy-notes"))
+        try FileManager.default.createSymbolicLink(
+            at: home.appendingPathComponent(".agy-link"),
+            withDestinationURL: elsewhere.appendingPathComponent("target")
+        )
+
+        let discovered = AgyCLIUsageReader.discoverAccounts(homeDirectory: home)
+        #expect(discovered.map(\.sourceID) == [AntigravityAccount.defaultSourceID, "antigravity.home.link", "antigravity.home.work"])
+        #expect(discovered.map(\.homeDirectory.path) == [
+            home.path,
+            home.appendingPathComponent(".agy-link").path,
+            home.appendingPathComponent(".agy-work").path,
+        ])
+
+        let executable = try makeExecutable(
+            in: home,
+            body: "printf '%s\\n' \"$HOME\" >> '\(home.path)/homes'\nprintf '%s\\n' '\(envelope)'"
+        )
+        // The default account's Keychain lookup is left out; only the folder accounts are read.
+        let folders = Array(discovered.dropFirst())
+        let reader = AgyCLIUsageReader(
+            executableCandidates: [executable],
+            timeout: .seconds(5),
+            workingDirectoryParent: home,
+            screenIsUnlocked: { true },
+            accounts: { folders }
+        )
+        let reads = try await reader.readAccounts(excluding: [])
+        #expect(reads.map(\.failure) == [CollectionError(kind: .unsafePath, diagnosticCode: "antigravity.agy.sign-in-file.unsafe"), nil])
+        #expect(homes(in: home) == [home.appendingPathComponent(".agy-work").path])
+    }
+
+    @Test("~/.agy-<name> folder names map to stable source IDs")
+    func folderSourceIDs() {
+        #expect(AntigravityAccount.homeDirectorySourceID(named: ".agy-work") == "antigravity.home.work")
+        #expect(AntigravityAccount.homeDirectorySourceID(named: ".agy-Work_2") == "antigravity.home.work_2")
+        #expect(AntigravityAccount.homeDirectorySourceID(named: ".agy-") == nil)
+        #expect(AntigravityAccount.homeDirectorySourceID(named: ".agy-a.b") == nil)
+        #expect(AntigravityAccount.homeDirectorySourceID(named: ".agy-\(String(repeating: "a", count: 65))") == nil)
+        #expect(AntigravityAccount.homeDirectorySourceID(named: ".gemini") == nil)
+    }
+
     @Test("Antigravity sends no HTTP request of its own")
     func noNetworkRoute() {
         for url in [
@@ -411,5 +652,15 @@ struct AgyCLIUsageReaderTests {
             )
             #expect(!URLSessionNetworkClient.isAllowed(request))
         }
+    }
+}
+
+private extension AgyCLIUsageReader {
+    /// The single account's usage, or its failure.
+    func readUsage() async throws -> Data {
+        let read = try await readAccounts(excluding: []).first
+        if let failure = read?.failure { throw failure }
+        guard let data = read?.data else { throw CollectionError(kind: .sourceUnavailable, diagnosticCode: "test.no-account") }
+        return data
     }
 }

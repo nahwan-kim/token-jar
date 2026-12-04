@@ -814,14 +814,14 @@ private struct ProviderScopedAntigravityUsageReader: AntigravityUsageReader {
     let providerID: ProviderID
     let base: any AntigravityUsageReader
 
-    func readUsage() async throws -> Data {
+    func readAccounts(excluding sourceIDs: Set<String>) async throws -> [AntigravityAccountRead] {
         guard providerID == .antigravity else {
             throw CollectionError(
                 kind: .sourceUnavailable,
                 diagnosticCode: "capability.antigravity-usage.denied"
             )
         }
-        return try await base.readUsage()
+        return try await base.readAccounts(excluding: sourceIDs)
     }
 }
 

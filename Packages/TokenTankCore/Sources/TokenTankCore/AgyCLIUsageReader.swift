@@ -2,72 +2,130 @@ import Darwin
 import Foundation
 import TokenTankDomain
 
-/// Runs the official Antigravity CLI's read-only `/usage` command, which answers from the CLI's own
-/// Keychain sign-in without a model turn. The CLI renews its own token; Token Jar never reads the
-/// token, only the sign-in item's attributes.
+/// One Antigravity sign-in. The default one is agy's login Keychain item in the real home; an extra
+/// one is a `~/.agy-<name>` folder used as agy's `HOME`, where agy keeps its sign-in in a file.
+public enum AntigravityAccount {
+    public static let defaultSourceID = "antigravity.agy"
+    public static let homeDirectoryPrefix = ".agy-"
+
+    /// The source for a directory directly under the home directory (".agy-work"); `nil` for any
+    /// other name or a suffix outside `a-z 0-9 - _` and 64 characters.
+    public static func homeDirectorySourceID(named name: String) -> String? {
+        guard name.hasPrefix(homeDirectoryPrefix) else { return nil }
+        let suffix = String(name.dropFirst(homeDirectoryPrefix.count)).lowercased()
+        let allowed = Set("abcdefghijklmnopqrstuvwxyz0123456789-_")
+        guard !suffix.isEmpty, suffix.count <= 64, suffix.allSatisfy(allowed.contains) else { return nil }
+        return "antigravity.home.\(suffix)"
+    }
+}
+
+/// The attributes of agy's sign-in file in a `~/.agy-<name>` folder; its contents are never read.
+public struct AgyFileSignIn: Equatable, Sendable {
+    public let modifiedAt: Date
+    /// Inode and modification time, which change whenever agy writes a new sign-in.
+    let stamp: String
+}
+
+/// Runs the official Antigravity CLI's read-only `/usage` command once per sign-in, which answers
+/// from the CLI's own sign-in without a model turn. The CLI renews its own token; Token Jar never
+/// reads the token, only the attributes of the Keychain item (default account) or the sign-in file
+/// (`~/.agy-<name>` accounts, run with that folder as `HOME`).
 ///
 /// Without a usable sign-in `agy` asks for a browser sign-in instead. The reader launches it only
-/// while that Keychain item exists and without `/usr/bin` on `PATH`, so `agy` cannot run `open` and
-/// no browser appears. A refresh can also fail for a moment (no network right after waking), so
-/// after `agy` asked for a sign-in the reader tries again once the item changes or
-/// `signInRetryInterval` has passed, instead of on every refresh or never.
+/// while that sign-in exists and without `/usr/bin` on `PATH`, so `agy` cannot run `open` and no
+/// browser appears. A refresh can also fail for a moment (no network right after waking), so after
+/// `agy` asked an account for a sign-in the reader tries that account again once its sign-in
+/// changes or `signInRetryInterval` has passed, instead of on every refresh or never.
 public actor AgyCLIUsageReader: AntigravityUsageReader {
+    /// One sign-in to read: the `HOME` agy runs with and how to find that sign-in's stamp.
+    struct Account: Sendable {
+        let sourceID: String
+        let homeDirectory: URL
+        let signInStamp: @Sendable () async throws -> String?
+    }
+
     static let keychainService = "gemini"
     static let keychainAccount = "antigravity"
     static let maximumTimeout: Duration = .seconds(30)
     static let signInRetryInterval: Duration = .seconds(15 * 60)
     static let securityTool = URL(fileURLWithPath: "/usr/bin/security")
+    /// Where agy keeps a file sign-in inside its `HOME` (agy 1.5.x).
+    public static let signInFileDirectories = [".gemini", "antigravity-cli"]
+    public static let signInFileName = "antigravity-oauth-token"
     /// `security` exits with `errSecItemNotFound` truncated to its low byte.
     private static let itemNotFoundExitStatus: Int32 = 44
 
     private let executableCandidates: [URL]
-    private let homeDirectory: URL
     private let timeout: Duration
     private let workingDirectoryParent: URL
     private let screenIsUnlocked: @Sendable () -> Bool
-    private let signInStamp: @Sendable () async throws -> String?
+    private let accounts: @Sendable () async -> [Account]
     private let now: @Sendable () -> ContinuousClock.Instant
-    /// The sign-in item's modification stamp when `agy` last asked for a new sign-in, and when.
-    private var rejectedSignIn: (stamp: String, at: ContinuousClock.Instant)?
+    /// Per account: the sign-in stamp when `agy` last asked for a new sign-in, and when.
+    private var rejectedSignIns: [String: (stamp: String, at: ContinuousClock.Instant)] = [:]
+
+    /// The allowlisted agy locations, always resolved from the real home directory.
+    public static func defaultExecutableCandidates(homeDirectory: URL) -> [URL] {
+        [
+            homeDirectory.appendingPathComponent(".local/bin/agy"),
+            URL(fileURLWithPath: "/opt/homebrew/bin/agy"),
+            URL(fileURLWithPath: "/usr/local/bin/agy"),
+        ]
+    }
 
     public init(homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser) {
         self.init(
-            executableCandidates: [
-                homeDirectory.appendingPathComponent(".local/bin/agy"),
-                URL(fileURLWithPath: "/opt/homebrew/bin/agy"),
-                URL(fileURLWithPath: "/usr/local/bin/agy"),
-            ],
-            homeDirectory: homeDirectory,
+            executableCandidates: Self.defaultExecutableCandidates(homeDirectory: homeDirectory),
             timeout: Self.maximumTimeout,
             screenIsUnlocked: consoleSessionIsUnlocked,
-            signInStamp: { try await Self.keychainSignInStamp() }
+            accounts: { Self.discoverAccounts(homeDirectory: homeDirectory) }
         )
     }
 
     init(
         executableCandidates: [URL],
-        homeDirectory: URL,
         timeout: Duration,
         workingDirectoryParent: URL = FileManager.default.temporaryDirectory,
         screenIsUnlocked: @escaping @Sendable () -> Bool,
-        signInStamp: @escaping @Sendable () async throws -> String?,
+        accounts: @escaping @Sendable () async -> [Account],
         now: @escaping @Sendable () -> ContinuousClock.Instant = { ContinuousClock.now }
     ) {
         self.executableCandidates = executableCandidates
-        self.homeDirectory = homeDirectory
         self.timeout = min(max(timeout, .milliseconds(1)), Self.maximumTimeout)
         self.workingDirectoryParent = workingDirectoryParent
         self.screenIsUnlocked = screenIsUnlocked
-        self.signInStamp = signInStamp
+        self.accounts = accounts
         self.now = now
     }
 
-    public func readUsage() async throws -> Data {
+    /// Reads every account except `sourceIDs`, one after another; an excluded account's agy is
+    /// never started. A failure belongs to its account; cancellation ends the whole read.
+    public func readAccounts(excluding sourceIDs: Set<String>) async throws -> [AntigravityAccountRead] {
+        let discovered = await accounts()
+        let known = Set(discovered.map(\.sourceID))
+        rejectedSignIns = rejectedSignIns.filter { known.contains($0.key) }
+        var reads: [AntigravityAccountRead] = []
+        for account in discovered where !sourceIDs.contains(account.sourceID) {
+            do {
+                reads.append(.success(sourceID: account.sourceID, data: try await readUsage(account)))
+            } catch let error as CollectionError {
+                reads.append(.failed(sourceID: account.sourceID, failure: error))
+            }
+        }
+        // Beside other sign-ins, a default with no Keychain sign-in is not an account; listing it
+        // would only add a permanent sign-in failure. Claude's discovery skips it the same way.
+        if reads.count > 1 {
+            reads.removeAll { $0.sourceID == AntigravityAccount.defaultSourceID && $0.failure == Self.signInMissing }
+        }
+        return reads
+    }
+
+    private func readUsage(_ account: Account) async throws -> Data {
         try Task.checkCancellation()
         guard screenIsUnlocked() else { throw Self.screenLocked }
-        guard let signIn = try await signInStamp() else { throw Self.signInMissing }
-        if let rejectedSignIn, rejectedSignIn.stamp == signIn,
-           now() < rejectedSignIn.at.advanced(by: Self.signInRetryInterval) {
+        guard let signIn = try await account.signInStamp() else { throw Self.signInMissing }
+        if let rejected = rejectedSignIns[account.sourceID], rejected.stamp == signIn,
+           now() < rejected.at.advanced(by: Self.signInRetryInterval) {
             throw Self.signInRequired
         }
         // agy reads the Keychain itself, so a console that locked during the lookup also skips it.
@@ -78,26 +136,26 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
         }) else {
             throw CollectionError(kind: .sourceUnavailable, diagnosticCode: "antigravity.agy.executable-missing")
         }
-        let run = try await runAgy(executable)
+        let run = try await runAgy(executable, homeDirectory: account.homeDirectory)
         do {
             let usage = try Self.usageData(from: run)
-            rejectedSignIn = nil
+            rejectedSignIns[account.sourceID] = nil
             return usage
         } catch let error as CollectionError where error == Self.signInRequired {
-            // agy may rewrite its item while failing; remember the stamp it left behind, unless the
-            // console locked meanwhile (no Keychain lookups then). A failed lookup keeps the pre-run
-            // stamp; cancellation still ends the refresh as cancelled.
+            // agy may rewrite its sign-in while failing; remember the stamp it left behind, unless the
+            // console locked meanwhile (no lookups then). A failed lookup keeps the pre-run stamp;
+            // cancellation still ends the refresh as cancelled.
             var after: String?
             if screenIsUnlocked() {
                 do {
-                    after = try await signInStamp()
+                    after = try await account.signInStamp()
                 } catch is CancellationError {
                     throw CancellationError()
                 } catch {
                     after = nil
                 }
             }
-            rejectedSignIn = (after ?? signIn, now())
+            rejectedSignIns[account.sourceID] = (after ?? signIn, now())
             throw error
         }
     }
@@ -137,7 +195,7 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
 
     static func environment(homeDirectory: URL, workingDirectory: URL) -> [String: String] {
         let username = NSUserName()
-        // No GEMINI_API_KEY or other overrides: agy must answer from its own Keychain sign-in.
+        // No GEMINI_API_KEY or other overrides: agy must answer from its own sign-in under HOME.
         // No /usr/bin: agy starts a browser sign-in through `open` from PATH, and only a person can
         // finish that sign-in, so it fails with a sign-in prompt instead. /usage needs no other tool.
         return [
@@ -189,7 +247,92 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
         return String(text[range].split(separator: "=").last ?? "")
     }
 
-    private func runAgy(_ executable: URL) async throws -> BoundedRun {
+    /// The default account (real home, Keychain sign-in) first, then every `~/.agy-<name>` folder
+    /// with a valid name whose sign-in file exists, in name order. A folder (or symlink) whose path
+    /// to that file is unsafe is listed too, so its read reports the unsafe path instead of the
+    /// account vanishing; a plain file with such a name is ignored.
+    static func discoverAccounts(homeDirectory: URL, fileManager: FileManager = .default) -> [Account] {
+        var accounts = [Account(
+            sourceID: AntigravityAccount.defaultSourceID,
+            homeDirectory: homeDirectory,
+            signInStamp: { try await keychainSignInStamp() }
+        )]
+        var seen: Set<String> = [AntigravityAccount.defaultSourceID]
+        let names = ((try? fileManager.contentsOfDirectory(atPath: homeDirectory.path)) ?? [])
+            .filter { $0.hasPrefix(AntigravityAccount.homeDirectoryPrefix) }
+            .sorted()
+        for name in names {
+            guard let sourceID = AntigravityAccount.homeDirectorySourceID(named: name),
+                  !seen.contains(sourceID)
+            else { continue }
+            let present: Bool
+            do {
+                present = try fileSignIn(homeDirectory: homeDirectory, folderName: name) != nil
+            } catch {
+                // A folder or symlink that fails the checks is reported; a plain file is no sign-in.
+                var info = stat()
+                present = lstat(homeDirectory.appendingPathComponent(name).path, &info) == 0
+                    && info.st_mode & S_IFMT != S_IFREG
+            }
+            guard present else { continue }
+            seen.insert(sourceID)
+            accounts.append(Account(
+                sourceID: sourceID,
+                homeDirectory: homeDirectory.appendingPathComponent(name, isDirectory: true),
+                signInStamp: { try fileSignIn(homeDirectory: homeDirectory, folderName: name)?.stamp }
+            ))
+        }
+        return accounts
+    }
+
+    /// The attributes of agy's sign-in file in `~/<folderName>`, or `nil` while there is none.
+    /// Every folder from the home directory down is opened without following a symlink and must
+    /// be a directory of this user that others cannot write; the file itself is only `fstatat`ed
+    /// (never opened) and must be this user's single-link regular file readable by nobody else.
+    public static func fileSignIn(homeDirectory: URL, folderName: String) throws -> AgyFileSignIn? {
+        guard AntigravityAccount.homeDirectorySourceID(named: folderName) != nil else { throw signInFileUnsafe }
+        let flags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC
+        var directory = Darwin.open(homeDirectory.path, flags)
+        guard directory >= 0 else { throw signInFileUnsafe }
+        defer { Darwin.close(directory) }
+        try validateSignInDirectory(directory)
+        for component in [folderName] + signInFileDirectories {
+            let next = openat(directory, component, flags)
+            guard next >= 0 else {
+                if errno == ENOENT { return nil }
+                throw signInFileUnsafe
+            }
+            Darwin.close(directory)
+            directory = next
+            try validateSignInDirectory(directory)
+        }
+        var info = stat()
+        guard fstatat(directory, signInFileName, &info, AT_SYMLINK_NOFOLLOW) == 0 else {
+            if errno == ENOENT { return nil }
+            throw signInFileUnsafe
+        }
+        guard info.st_mode & S_IFMT == S_IFREG,
+              info.st_uid == geteuid(),
+              info.st_nlink == 1,
+              info.st_mode & 0o077 == 0
+        else { throw signInFileUnsafe }
+        let modified = info.st_mtimespec
+        return AgyFileSignIn(
+            modifiedAt: Date(timeIntervalSince1970: TimeInterval(modified.tv_sec) + TimeInterval(modified.tv_nsec) / 1_000_000_000),
+            stamp: "\(info.st_ino):\(modified.tv_sec).\(modified.tv_nsec)"
+        )
+    }
+
+    private static func validateSignInDirectory(_ descriptor: Int32) throws {
+        var info = stat()
+        guard fstat(descriptor, &info) == 0,
+              info.st_mode & S_IFMT == S_IFDIR,
+              info.st_uid == geteuid(),
+              info.st_mode & 0o022 == 0
+        else { throw signInFileUnsafe }
+    }
+
+    private func runAgy(_ executable: URL, homeDirectory: URL) async throws -> BoundedRun {
         // mkdtemp creates a new owner-only (0700) directory atomically and fails rather than reuse a path.
         var template = Array(
             workingDirectoryParent.appendingPathComponent("TokenTank-Agy-XXXXXXXX").path.utf8CString
@@ -218,6 +361,11 @@ public actor AgyCLIUsageReader: AntigravityUsageReader {
         kind: .externalSessionMissing,
         diagnosticCode: "antigravity.agy.sign-in-missing",
         recoveryAction: .signInSourceApp
+    )
+
+    private static let signInFileUnsafe = CollectionError(
+        kind: .unsafePath,
+        diagnosticCode: "antigravity.agy.sign-in-file.unsafe"
     )
 
     private static let signInRequired = CollectionError(

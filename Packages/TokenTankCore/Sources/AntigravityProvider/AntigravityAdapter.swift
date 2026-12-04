@@ -14,7 +14,7 @@ public struct AntigravityAdapter: ProviderAdapter {
             kind: .officialCLI,
             credentialOwnership: .externalProvider,
             documentationURL: URL(string: "https://antigravity.google"),
-            detail: "Official Antigravity CLI agy --output-format json --log-file /dev/null -p /usage: the read-only usage command answers from the CLI's own Keychain sign-in without a model turn, with the Gemini and Claude/GPT 5-hour and weekly limits and the separate Gemini 4 Argon weekly limit. Token Jar starts only the allowlisted agy executable with those literal arguments, reads only the attributes of agy's Keychain item through /usr/bin/security, never its token, and sends no request of its own; agy renews its sign-in itself."
+            detail: "Official Antigravity CLI agy --output-format json --log-file /dev/null -p /usage: the read-only usage command answers from the CLI's own sign-in without a model turn, with the Gemini and Claude/GPT 5-hour and weekly limits and the separate Gemini 4 Argon weekly limit. Token Jar starts only the allowlisted agy executable with those literal arguments, once for the default Keychain sign-in and once per ~/.agy-<name> folder used as agy's HOME. It reads only the attributes of agy's Keychain item through /usr/bin/security or of the sign-in file in that folder, never a token, and sends no request of its own; agy renews its sign-in itself."
         )
     }
 
@@ -24,10 +24,13 @@ public struct AntigravityAdapter: ProviderAdapter {
         .available(sourceDescriptor)
     }
 
+    /// One account per sign-in: the default Keychain sign-in and every `~/.agy-<name>` folder.
+    /// A single sign-in keeps the provider-level layout and fails as a whole, as before; with
+    /// several, a failed account keeps its place and the provider fails only when all of them do.
     public func fetchSnapshot(context: CollectionContext) async throws -> ProviderSnapshot {
-        let data: Data
+        let reads: [AntigravityAccountRead]
         do {
-            data = try await context.antigravityUsage.readUsage()
+            reads = try await context.antigravityUsage.readAccounts(excluding: context.disabledAccountSourceIDs)
         } catch is CancellationError {
             throw CancellationError()
         } catch let error as CollectionError {
@@ -35,7 +38,61 @@ public struct AntigravityAdapter: ProviderAdapter {
         } catch {
             throw CollectionError(kind: .sourceUnavailable, diagnosticCode: "antigravity.agy.read-failed")
         }
-        return try Self.decodeSnapshot(from: data, refreshedAt: await context.clock.now())
+        guard !reads.isEmpty else {
+            throw CollectionError(
+                kind: .externalSessionMissing,
+                diagnosticCode: "antigravity.agy.sign-in-missing",
+                recoveryAction: .signInSourceApp
+            )
+        }
+        guard Set(reads.map(\.sourceID)).count == reads.count else {
+            throw antigravitySchemaError("antigravity.accounts.duplicate-identity")
+        }
+
+        let refreshedAt = await context.clock.now()
+        let results = reads.map { read -> (sourceID: String, result: Result<[RawQuotaItem], CollectionError>) in
+            guard let data = read.data else {
+                return (read.sourceID, .failure(read.failure ?? antigravityMalformedError("antigravity.account.payload-missing")))
+            }
+            do {
+                return (read.sourceID, .success(try Self.decodeQuotas(from: data)))
+            } catch let error as CollectionError {
+                return (read.sourceID, .failure(error))
+            } catch {
+                return (read.sourceID, .failure(antigravityMalformedError("antigravity.usage.decode-failed")))
+            }
+        }
+
+        if results.count == 1 {
+            let quotas = try results[0].result.get()
+            return ProviderSnapshot(
+                providerID: .antigravity,
+                source: sourceDescriptor,
+                quotas: quotas,
+                refreshedAt: refreshedAt,
+                accounts: [ProviderAccountSnapshot(sourceID: results[0].sourceID, quotas: quotas, refreshedAt: refreshedAt)]
+            )
+        }
+        guard results.contains(where: { (try? $0.result.get()) != nil }) else {
+            throw (results.first.flatMap { entry -> CollectionError? in
+                if case let .failure(error) = entry.result { return error }
+                return nil
+            }) ?? antigravityMalformedError("antigravity.accounts.empty")
+        }
+        let accounts = results.map { entry -> ProviderAccountSnapshot in
+            switch entry.result {
+            case let .success(quotas):
+                return ProviderAccountSnapshot(sourceID: entry.sourceID, quotas: quotas, refreshedAt: refreshedAt)
+            case let .failure(error):
+                return ProviderAccountSnapshot(sourceID: entry.sourceID, quotas: [], failure: error, failedAt: refreshedAt)
+            }
+        }
+        return ProviderSnapshot(
+            providerID: .antigravity,
+            source: sourceDescriptor,
+            accounts: accounts,
+            refreshedAt: refreshedAt
+        )
     }
 
     public static func decodeSnapshot(

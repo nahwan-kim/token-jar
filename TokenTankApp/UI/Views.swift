@@ -1915,7 +1915,7 @@ struct ProviderSettingsView: View {
     }
 }
 
-/// Names a new `~/.codex-<name>` or `~/.claude-<name>` sign-in and opens the official CLI login.
+/// Names a new `~/.codex-<name>`, `~/.claude-<name>` or `~/.agy-<name>` sign-in and opens the official CLI login.
 private struct AddAccountSheet: View {
     @ObservedObject var model: AppModel
     let providerID: ProviderID
@@ -1929,7 +1929,11 @@ private struct AddAccountSheet: View {
     }
 
     private var explanationKey: LocalizedStringKey {
-        providerID == .codex ? "settings.account.add.explanation.codex" : "settings.account.add.explanation.claude"
+        switch providerID {
+        case .codex: "settings.account.add.explanation.codex"
+        case .antigravity: "settings.account.add.explanation.antigravity"
+        default: "settings.account.add.explanation.claude"
+        }
     }
 
     var body: some View {

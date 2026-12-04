@@ -135,17 +135,32 @@ public actor MemoryDoubaoPlanUsageReader: DoubaoPlanUsageReader {
     }
 }
 public actor MemoryAntigravityUsageReader: AntigravityUsageReader {
-    private var results: [Result<Data, CollectionError>]
+    private var results: [Result<[AntigravityAccountRead], CollectionError>]
+    public private(set) var excludedSourceIDs: [Set<String>] = []
 
+    /// One read per call of the default sign-in only.
     public init(results: [Result<Data, CollectionError>]) {
-        self.results = results
+        self.results = results.map { result in
+            switch result {
+            case let .success(data):
+                .success([.success(sourceID: AntigravityAccount.defaultSourceID, data: data)])
+            case let .failure(error):
+                .success([.failed(sourceID: AntigravityAccount.defaultSourceID, failure: error)])
+            }
+        }
     }
 
-    public func readUsage() throws -> Data {
+    /// One set of account reads (or a whole-read failure) per call; excluded accounts are dropped.
+    public init(accountResults: [Result<[AntigravityAccountRead], CollectionError>]) {
+        self.results = accountResults
+    }
+
+    public func readAccounts(excluding sourceIDs: Set<String>) throws -> [AntigravityAccountRead] {
+        excludedSourceIDs.append(sourceIDs)
         guard !results.isEmpty else {
             throw CollectionError(kind: .sourceUnavailable, diagnosticCode: "test.antigravity.empty-queue")
         }
-        return try results.removeFirst().get()
+        return try results.removeFirst().get().filter { !sourceIDs.contains($0.sourceID) }
     }
 }
 
