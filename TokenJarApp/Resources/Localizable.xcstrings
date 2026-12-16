@@ -1,0 +1,825 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "action.run_grok_cli" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Run the Grok CLI once to renew" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Grok CLI를 한 번 실행하면 갱신됨" } }
+      }
+    },
+    "action.run_claude_cli" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Run Claude Code once to renew" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Claude Code를 한 번 실행하면 갱신됨" } }
+      }
+    },
+    "action.sign_in_agy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign in by running agy in Terminal (HOME=~/.agy-<name> agy for an added account), then Refresh" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "터미널에서 agy를 실행해 로그인한 뒤 새로고침 (추가한 계정은 HOME=~/.agy-<이름> agy)" } }
+      }
+    },
+    "source.detail.antigravity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Antigravity Gemini and Claude/GPT 5-hour and weekly limits, plus the separate Gemini 4 Argon weekly limit, from the official Antigravity CLI's read-only agy -p /usage command. agy uses and renews its own sign-in; Token Jar never reads the token. Each added account is a ~/.agy-<name> folder that agy uses as its home and keeps its sign-in in; Token Jar checks only that sign-in file's date. If the sign-in is missing or no longer works, run agy in Terminal and sign in (HOME=~/.agy-<name> agy for an added account), then Refresh." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "공식 Antigravity CLI의 읽기 전용 agy -p /usage 명령으로 가져온 Gemini·Claude/GPT 5시간·주간 한도와 별도의 Gemini 4 Argon 주간 한도입니다. 로그인 사용과 갱신은 agy가 직접 하며 Token Jar는 토큰을 읽지 않습니다. 추가한 계정은 agy가 홈 폴더로 쓰며 로그인을 보관하는 ~/.agy-<이름> 폴더이고, Token Jar는 그 로그인 파일의 날짜만 확인합니다. 로그인이 없거나 더는 동작하지 않으면 터미널에서 agy를 실행해 로그인한 뒤 새로고침하세요(추가한 계정은 HOME=~/.agy-<이름> agy)." } }
+      }
+    },
+    "codex.weekly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Weekly" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "주간" } }
+      }
+    },
+    "quota.tickets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reset tickets" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "리셋 티켓" } }
+      }
+    },
+    "settings.language" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Language" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "언어" } }
+      }
+    },
+    "action.allow_system_settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Allow access in System Settings" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "시스템 설정에서 접근 허용" } }
+      }
+    },
+    "action.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No action available" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "사용 가능한 동작 없음" } }
+      }
+    },
+    "action.open_window" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open in Window" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "창으로 띄우기" } }
+      }
+    },
+    "action.quit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quit Token Jar" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "토큰 항아리 종료" } }
+      }
+    },
+    "action.refresh.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Refresh every provider" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "모든 Provider 새로고침" } }
+      }
+    },
+    "action.retry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Retry" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "다시 시도" } }
+      }
+    },
+    "action.sign_in_claude" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Run `claude auth login` in Terminal, then Refresh" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "터미널에서 `claude auth login`을 실행한 뒤 새로고침" } }
+      }
+    },
+    "action.sign_in_source" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign in again in the source app, then Refresh" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "원본 앱에서 다시 로그인한 뒤 새로고침" } }
+      }
+    },
+    "action.sign_in_token_jar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign in to Token Jar" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "토큰 항아리에서 로그인" } }
+      }
+    },
+    "action.wait" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Wait for next refresh" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "다음 갱신까지 대기" } }
+      }
+    },
+    "codex.account.default" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Default" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "기본" } }
+      }
+    },
+    "codex.account.secondary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Secondary" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "보조" } }
+      }
+    },
+    "detail.source" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Source" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "원본" } }
+      }
+    },
+    "detail.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Token Jar" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "토큰 항아리" } }
+      }
+    },
+    "error.app_credential_missing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Token Jar credential required" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "토큰 항아리 인증 정보 필요" } }
+      }
+    },
+    "error.authentication" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Authentication rejected" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "인증 거부됨" } }
+      }
+    },
+    "error.cancelled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Refresh cancelled" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "새로고침 취소됨" } }
+      }
+    },
+    "error.external_session_missing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Source session missing" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "원본 세션 없음" } }
+      }
+    },
+    "error.keychain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keychain unavailable" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "키체인을 사용할 수 없음" } }
+      }
+    },
+    "error.network" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Network error" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "네트워크 오류" } }
+      }
+    },
+    "error.offline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Offline" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "오프라인" } }
+      }
+    },
+    "error.permission" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Permission required" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "권한 필요" } }
+      }
+    },
+    "error.rate_limited" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Rate limited" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "요청 한도 초과" } }
+      }
+    },
+    "error.schema" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Data format changed" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "데이터 형식 변경됨" } }
+      }
+    },
+    "error.source_unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Source unavailable" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "원본을 사용할 수 없음" } }
+      }
+    },
+    "error.unsafe_path" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unsafe source path" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "안전하지 않은 원본 경로" } }
+      }
+    },
+    "field.not_provided" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not provided" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "제공 안 됨" } }
+      }
+    },
+    "menu.summary.accessibility" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Provider quota summary" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Provider 할당량 요약" } }
+      }
+    },
+    "menu.summary.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Token Jar — no Providers visible" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "토큰 항아리 — 표시 중인 Provider 없음" } }
+      }
+    },
+    "quota.percentage.remaining" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remaining percentage" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "잔여 비율" } }
+      }
+    },
+    "quota.percentage.used" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Used percentage" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "사용 비율" } }
+      }
+    },
+    "quota.refreshed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Last refreshed" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "마지막 갱신" } }
+      }
+    },
+    "quota.remaining" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remaining" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "잔여" } }
+      }
+    },
+    "quota.reset" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reset" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "리셋" } }
+      }
+    },
+    "quota.used" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Used" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "사용" } }
+      }
+    },
+    "settings.credentials" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Credentials" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "인증 정보" } }
+      }
+    },
+    "settings.credentials.delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete from Keychain" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "키체인에서 삭제" } }
+      }
+    },
+    "settings.credentials.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "App-owned credentials are stored only in this Mac’s Keychain. Existing source-app sessions remain owned and updated by their source app." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "앱 소유 인증 정보는 이 Mac의 키체인에만 저장됩니다. 기존 원본 앱 세션은 원본 앱이 계속 소유하고 갱신합니다." } }
+      }
+    },
+    "settings.credentials.keychain_footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Saved with After First Unlock, This Device Only accessibility." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "첫 잠금 해제 후, 이 기기에서만 접근 가능한 항목으로 저장됩니다." } }
+      }
+    },
+    "settings.credentials.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save to Keychain" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "키체인에 저장" } }
+      }
+    },
+    "settings.login_item" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Launch at Login" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인 시 실행" } }
+      }
+    },
+    "settings.login_item.approval" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "macOS requires approval before Token Jar can launch at login." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Token Jar를 로그인 시 실행하려면 macOS에서 먼저 승인이 필요합니다." } }
+      }
+    },
+    "settings.login_item.error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Could not update the login item. Check its status in System Settings." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인 항목을 업데이트할 수 없습니다. 시스템 설정에서 상태를 확인하세요." } }
+      }
+    },
+    "settings.login_item.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start Token Jar automatically when you log in. This stays off until you enable it." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인할 때 Token Jar를 자동으로 시작합니다. 직접 켜기 전까지는 꺼져 있습니다." } }
+      }
+    },
+    "settings.login_item.status.enabled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enabled" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "활성화됨" } }
+      }
+    },
+    "settings.login_item.status.not_found" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Registration status unavailable. Turn on to try registering." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "등록 상태를 확인할 수 없습니다. 켜서 등록을 시도하세요." } }
+      }
+    },
+    "settings.login_item.status.not_registered" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not enabled" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "활성화되지 않음" } }
+      }
+    },
+    "settings.login_item.status.requires_approval" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Approval required in System Settings" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "시스템 설정에서 승인 필요" } }
+      }
+    },
+    "settings.login_item.toggle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Launch Token Jar at login" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인 시 Token Jar 실행" } }
+      }
+    },
+    "settings.move_down" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Move down" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "아래로 이동" } }
+      }
+    },
+    "settings.move_up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Move up" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "위로 이동" } }
+      }
+    },
+    "settings.providers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Providers" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Provider" } }
+      }
+    },
+    "settings.representative.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose another" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "다시 선택" } }
+      }
+    },
+    "settings.representative_quota" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Representative quota" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "대표 할당량" } }
+      }
+    },
+    "settings.source.documentation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Official documentation" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "공식 문서" } }
+      }
+    },
+    "settings.sources" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sources" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "원본" } }
+      }
+    },
+    "settings.sources.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Token Jar displays one selected source per Provider without estimating or reconciling values." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "토큰 항아리는 값을 추정하거나 조정하지 않고 Provider마다 선택한 원본 하나를 표시합니다." } }
+      }
+    },
+    "settings.account.toggle_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Turned-off accounts are hidden and no longer checked. At least one account stays on." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "끈 계정은 숨기고 사용량도 조회하지 않습니다. 계정 하나는 항상 켜져 있어야 합니다." } }
+      }
+    },
+    "settings.account.remove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove Account" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "계정 삭제" } }
+      }
+    },
+    "settings.account.remove.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove this account from Token Jar?" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 계정을 토큰 항아리에서 삭제할까요?" } }
+      }
+    },
+    "settings.account.remove.message %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ is no longer listed or checked. Its sign-in in %2$@ stays untouched; add the same name again to list it again." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ 계정을 목록에서 빼고 더 이상 조회하지 않습니다. %2$@의 로그인은 그대로 남으며, 같은 이름으로 계정을 추가하면 다시 표시됩니다." } }
+      }
+    },
+    "settings.account.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add Account…" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "계정 추가…" } }
+      }
+    },
+    "settings.account.add.pending %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Waiting for sign-in in Terminal (%@)" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "터미널에서 로그인 대기 중 (%@)" } }
+      }
+    },
+    "settings.account.add.duplicate %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ signed in to an account that is already listed, so it is shown once. To use another account, sign out in the browser first, then add the same name again." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@는 이미 표시 중인 계정으로 로그인되어 한 번만 표시합니다. 다른 계정을 쓰려면 브라우저에서 먼저 로그아웃한 뒤 같은 이름으로 다시 추가하세요." } }
+      }
+    },
+    "settings.account.add.title %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add %@ Account" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@ 계정 추가" } }
+      }
+    },
+    "settings.account.add.explanation.codex" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Token Jar opens `codex login` in Terminal for a new ~/.codex-<name> folder. The account appears here once you finish signing in. Token Jar does not handle your password or tokens." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "새 ~/.codex-<이름> 폴더로 터미널에서 `codex login`을 엽니다. 로그인을 마치면 계정이 여기에 나타납니다. 토큰 항아리는 비밀번호나 토큰을 다루지 않습니다." } }
+      }
+    },
+    "settings.account.add.explanation.claude" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Token Jar opens `claude auth login` in Terminal for a new ~/.claude-<name> folder. The account appears here once you finish signing in. Token Jar does not handle your password or tokens." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "새 ~/.claude-<이름> 폴더로 터미널에서 `claude auth login`을 엽니다. 로그인을 마치면 계정이 여기에 나타납니다. 토큰 항아리는 비밀번호나 토큰을 다루지 않습니다." } }
+      }
+    },
+    "settings.account.add.explanation.antigravity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Token Jar opens agy in Terminal with a new ~/.agy-<name> folder as its home. Finish the sign-in in the browser; the account appears here once agy has saved it, and you can then quit agy. Token Jar does not handle your password or tokens." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "새 ~/.agy-<이름> 폴더를 홈으로 삼아 터미널에서 agy를 엽니다. 브라우저에서 로그인을 마치면 agy가 저장한 뒤 계정이 여기에 나타나고, 그다음 agy를 종료해도 됩니다. 토큰 항아리는 비밀번호나 토큰을 다루지 않습니다." } }
+      }
+    },
+    "settings.account.add.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Name (e.g. work)" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "이름 (예: work)" } }
+      }
+    },
+    "action.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "취소" } }
+      }
+    },
+    "action.dismiss" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dismiss" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "닫기" } }
+      }
+    },
+    "settings.account.add.sign_in" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign In in Terminal" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "터미널에서 로그인" } }
+      }
+    },
+    "settings.account.add.error.invalid_name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Use lowercase letters, digits, - and _ only." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "영문 소문자, 숫자, -, _만 사용할 수 있습니다." } }
+      }
+    },
+    "settings.account.add.error.already_added" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This folder already holds a listed sign-in." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 폴더의 로그인은 이미 목록에 있습니다." } }
+      }
+    },
+    "settings.account.add.error.folder_in_use" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This folder already holds other files. Choose another name." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 폴더에 다른 파일이 있습니다. 다른 이름을 고르세요." } }
+      }
+    },
+    "settings.account.add.error.sign_in_failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Could not open the sign-in in Terminal." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "터미널에서 로그인을 열 수 없습니다." } }
+      }
+    },
+    "settings.account.add.terminal_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Token Jar: %1$@ sign-in for %2$@" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "토큰 항아리: %2$@ 폴더의 %1$@ 로그인" } }
+      }
+    },
+    "settings.account.add.terminal_agy_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign in in the browser agy opens. Once agy is ready, quit it (Ctrl+C) to close this sign-in." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "agy가 여는 브라우저에서 로그인하세요. agy가 준비되면 종료(Ctrl+C)해 이 로그인을 마치세요." } }
+      }
+    },
+    "settings.account.add.terminal_done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Signed in. Token Jar will show the account shortly; you can close this window." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인했습니다. 곧 토큰 항아리에 계정이 나타납니다. 이 창은 닫아도 됩니다." } }
+      }
+    },
+    "settings.account.add.terminal_failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign-in did not finish. Try again from Token Jar Settings." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인이 끝나지 않았습니다. 토큰 항아리 설정에서 다시 시도하세요." } }
+      }
+    },
+    "settings.summary.visibility_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unchecked Providers are hidden from the menu bar and the usage window and are no longer checked." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "체크를 끈 Provider는 메뉴 막대와 사용량 창에서 숨기고 사용량도 조회하지 않습니다." } }
+      }
+    },
+    "detail.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No Providers are shown. Turn one on in Settings." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "표시 중인 Provider가 없습니다. 설정에서 켜세요." } }
+      }
+    },
+    "settings.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Providers and accounts" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Provider와 계정" } }
+      }
+    },
+    "settings.summary.percent_sign" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show % symbol" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "% 기호 표시" } }
+      }
+    },
+    "settings.summary.percent_sign_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hide only the % symbol in the menu bar, keeping the numbers. Detail percentages are unchanged." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "메뉴바의 숫자는 유지하고 % 기호만 숨깁니다. 상세 화면의 퍼센트 표시는 바뀌지 않습니다." } }
+      }
+    },
+    "settings.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "설정" } }
+      }
+    },
+    "settings.updates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Updates" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "업데이트" } }
+      }
+    },
+    "settings.updates.automatic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Automatically check for updates" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "업데이트 자동 확인" } }
+      }
+    },
+    "settings.updates.check_now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Check for Updates Now" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "지금 업데이트 확인" } }
+      }
+    },
+    "settings.updates.current_version %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Current version: %@" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "현재 버전: %@" } }
+      }
+    },
+    "settings.updates.error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The in-app updater could not start. Update checking is unavailable." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "앱 내 업데이트 도구를 시작할 수 없습니다. 업데이트 확인을 사용할 수 없습니다." } }
+      }
+    },
+    "settings.updates.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Signed updates download, install, and relaunch Token Jar in-app after you approve the update. Automatic checks never install updates without your approval." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "서명된 업데이트는 사용자가 승인한 뒤 앱 안에서 다운로드·설치되고 토큰 항아리가 다시 시작됩니다. 자동 확인은 승인 없이 업데이트를 설치하지 않습니다." } }
+      }
+    },
+    "settings.updates.gatekeeper" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Updates are signed, but downloads may be unnotarized, so macOS Gatekeeper may require explicit approval." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "업데이트에는 서명이 있지만 다운로드한 앱은 공증되지 않았을 수 있어 macOS Gatekeeper에서 명시적 승인이 필요할 수 있습니다." } }
+      }
+    },
+    "settings.updates.privacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Automatic checks use the signed GitHub feed. GitHub can see your connection IP address; Token Jar sends no account or usage data and does not profile you." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "자동 확인은 GitHub의 서명된 피드에 연결합니다. GitHub는 연결 IP 주소를 볼 수 있으며, 토큰 항아리는 계정이나 사용량 데이터를 보내지 않고 프로파일링하지 않습니다." } }
+      }
+    },
+    "source.detail.claude" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Live Claude usage through the native Claude Code OAuth session. Token Jar reads the Claude Code sign-in through macOS security without any Keychain dialog and lets Claude Code renew an expired session automatically." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "네이티브 Claude Code OAuth 세션으로 라이브 사용량을 조회합니다. 토큰 항아리는 macOS security로 Claude Code 로그인을 키체인 승인창 없이 읽고, 세션이 만료되면 Claude Code가 자동으로 갱신하게 합니다." } }
+      }
+    },
+    "source.detail.codex" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Official Codex app-server rate limits. Sign in through Codex; Token Jar never reads or changes its credentials." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "공식 Codex app-server 사용 한도입니다. Codex에서 로그인하며 토큰 항아리는 자격 증명을 읽거나 변경하지 않습니다." } }
+      }
+    },
+    "source.detail.cursor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Read-only Cursor.app session and usage summary. Sign in through Cursor; undocumented schema changes fail closed." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Cursor.app 세션과 사용량 요약을 읽기 전용으로 사용합니다. Cursor에서 로그인하며 비공개 스키마 변경 시 안전하게 중단됩니다." } }
+      }
+    },
+    "source.detail.doubao" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Official arkcli plan usage. Sign in through arkcli auth login; Token Jar never copies Volcengine credentials." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "공식 arkcli 플랜 사용량입니다. arkcli auth login으로 로그인하며 토큰 항아리는 Volcengine 자격 증명을 복사하지 않습니다." } }
+      }
+    },
+    "source.detail.grok" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Grok CLI SuperGrok credits for each signed-in account. Token Jar only reads ~/.grok/auth.json; when a session expires it runs the Grok CLI once so the CLI renews it. Run grok login if the login was revoked. Browser cookies are not imported." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인된 계정별 Grok CLI SuperGrok 크레딧입니다. ~/.grok/auth.json은 읽기만 하며, 세션이 만료되면 Grok CLI를 한 번 실행해 CLI가 직접 갱신하게 합니다. 로그인이 해제된 경우 grok login으로 다시 로그인하세요. 브라우저 쿠키는 가져오지 않습니다." } }
+      }
+    },
+    "state.authentication_required" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Authentication required" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "인증 필요" } }
+      }
+    },
+    "state.fresh" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Fresh" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "최신" } }
+      }
+    },
+    "state.never_loaded" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Waiting for the first refresh" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "첫 갱신 대기 중" } }
+      }
+    },
+    "state.claude_refreshing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Refreshing Claude usage…" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Claude 사용량 갱신 중…" } }
+      }
+    },
+    "state.claude_refreshing.instruction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keep Claude Code signed in. Token Jar lets Claude Code renew an expired session automatically." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Claude Code 로그인 상태를 유지하세요. 세션이 만료되면 Claude Code가 자동으로 갱신합니다." } }
+      }
+    },
+    "state.refreshing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Refreshing" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "갱신 중" } }
+      }
+    },
+    "state.reset_soon" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Resets soon" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "곧 리셋" } }
+      }
+    },
+    "state.source.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The source returned no quota items. Its format may have changed." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "원본이 할당량 항목을 반환하지 않았습니다. 데이터 형식이 변경되었을 수 있습니다." } }
+      }
+    },
+    "state.selected_unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Selected quota unavailable" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "선택한 할당량을 사용할 수 없음" } }
+      }
+    },
+    "state.stale" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stale" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "오래됨" } }
+      }
+    },
+    "state.unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unavailable" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "사용할 수 없음" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,735 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 71;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A00000000000000000000101 /* TokenJarApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000011 /* TokenJarApp.swift */; };
+		A00000000000000000000102 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000012 /* AppModel.swift */; };
+		A00000000000000000000103 /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013 /* Views.swift */; };
+		A00000000000000000000104 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000014 /* Localizable.xcstrings */; };
+		A00000000000000000000105 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000017 /* PrivacyInfo.xcprivacy */; };
+		A00000000000000000000106 /* TokenJarDomain in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000202 /* TokenJarDomain */; };
+		A00000000000000000000107 /* TokenJarCore in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000203 /* TokenJarCore */; };
+		A00000000000000000000108 /* TokenJarProviders in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000204 /* TokenJarProviders */; };
+		A00000000000000000000109 /* AppModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000018 /* AppModelTests.swift */; };
+		A0000000000000000000010A /* TokenJarUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001A /* TokenJarUITests.swift */; };
+		A0000000000000000000010B /* BrandIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001C /* BrandIcons.swift */; };
+		A0000000000000000000010C /* BrandIcons in Resources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001D /* BrandIcons */; };
+		A0000000000000000000010D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001E /* Assets.xcassets */; };
+		A0000000000000000000010E /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000021 /* InfoPlist.strings */; };
+		A0000000000000000000010F /* AppUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000022 /* AppUpdater.swift */; };
+		A00000000000000000000110 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000206 /* Sparkle */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A00000000000000000000502 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A00000000000000000000002;
+			remoteInfo = TokenJar;
+		};
+		A00000000000000000000504 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A00000000000000000000002;
+			remoteInfo = TokenJar;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A00000000000000000000010 /* Token Jar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Token Jar.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000011 /* TokenJarApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenJarApp.swift; sourceTree = "<group>"; };
+		A00000000000000000000012 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		A00000000000000000000022 /* AppUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdater.swift; sourceTree = "<group>"; };
+		A00000000000000000000013 /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
+		A00000000000000000000014 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		A00000000000000000000015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A00000000000000000000016 /* TokenJarApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TokenJarApp.entitlements; sourceTree = "<group>"; };
+		A00000000000000000000017 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A00000000000000000000018 /* AppModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelTests.swift; sourceTree = "<group>"; };
+		A00000000000000000000019 /* TokenJarTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TokenJarTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A0000000000000000000001A /* TokenJarUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenJarUITests.swift; sourceTree = "<group>"; };
+		A0000000000000000000001C /* BrandIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandIcons.swift; sourceTree = "<group>"; };
+		A0000000000000000000001D /* BrandIcons */ = {isa = PBXFileReference; lastKnownFileType = folder; path = BrandIcons; sourceTree = "<group>"; };
+		A0000000000000000000001E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A0000000000000000000001F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A00000000000000000000020 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A0000000000000000000001B /* TokenJarUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TokenJarUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A00000000000000000000303 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000106 /* TokenJarDomain in Frameworks */,
+				A00000000000000000000107 /* TokenJarCore in Frameworks */,
+				A00000000000000000000108 /* TokenJarProviders in Frameworks */,
+				A00000000000000000000110 /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000305 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000307 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A00000000000000000000003 = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000004 /* TokenJarApp */,
+				A00000000000000000000009 /* Products */,
+				A0000000000000000000000A /* TokenJarTests */,
+				A0000000000000000000000C /* TokenJarUITests */,
+			);
+			sourceTree = "<group>";
+		};
+		A00000000000000000000004 /* TokenJarApp */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000005 /* App */,
+				A00000000000000000000006 /* UI */,
+				A00000000000000000000007 /* Resources */,
+				A00000000000000000000008 /* Supporting */,
+			);
+			path = TokenJarApp;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000005 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000011 /* TokenJarApp.swift */,
+				A00000000000000000000012 /* AppModel.swift */,
+				A00000000000000000000022 /* AppUpdater.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000006 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000013 /* Views.swift */,
+				A0000000000000000000001C /* BrandIcons.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000007 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000014 /* Localizable.xcstrings */,
+				A0000000000000000000001D /* BrandIcons */,
+				A0000000000000000000001E /* Assets.xcassets */,
+				A00000000000000000000021 /* InfoPlist.strings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000008 /* Supporting */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000015 /* Info.plist */,
+				A00000000000000000000016 /* TokenJarApp.entitlements */,
+				A00000000000000000000017 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Supporting;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000009 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000010 /* Token Jar.app */,
+				A00000000000000000000019 /* TokenJarTests.xctest */,
+				A0000000000000000000001B /* TokenJarUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A0000000000000000000000A /* TokenJarTests */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000018 /* AppModelTests.swift */,
+			);
+			path = TokenJarTests;
+			sourceTree = "<group>";
+		};
+		A0000000000000000000000C /* TokenJarUITests */ = {
+			isa = PBXGroup;
+			children = (
+				A0000000000000000000001A /* TokenJarUITests.swift */,
+			);
+			path = TokenJarUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A00000000000000000000002 /* TokenJar */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000406 /* Build configuration list for PBXNativeTarget "TokenJar" */;
+			buildPhases = (
+				A00000000000000000000301 /* Sources */,
+				A00000000000000000000303 /* Frameworks */,
+				A00000000000000000000302 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TokenJar;
+			packageProductDependencies = (
+				A00000000000000000000202 /* TokenJarDomain */,
+				A00000000000000000000203 /* TokenJarCore */,
+				A00000000000000000000204 /* TokenJarProviders */,
+				A00000000000000000000206 /* Sparkle */,
+			);
+			productName = "Token Jar";
+			productReference = A00000000000000000000010 /* Token Jar.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A0000000000000000000000B /* TokenJarTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000409 /* Build configuration list for PBXNativeTarget "TokenJarTests" */;
+			buildPhases = (
+				A00000000000000000000304 /* Sources */,
+				A00000000000000000000305 /* Frameworks */,
+				A00000000000000000000306 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A00000000000000000000501 /* PBXTargetDependency */,
+			);
+			name = TokenJarTests;
+			packageProductDependencies = (
+			);
+			productName = TokenJarTests;
+			productReference = A00000000000000000000019 /* TokenJarTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A0000000000000000000000D /* TokenJarUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A0000000000000000000040C /* Build configuration list for PBXNativeTarget "TokenJarUITests" */;
+			buildPhases = (
+				A00000000000000000000308 /* Sources */,
+				A00000000000000000000307 /* Frameworks */,
+				A00000000000000000000309 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A00000000000000000000503 /* PBXTargetDependency */,
+			);
+			name = TokenJarUITests;
+			packageProductDependencies = (
+			);
+			productName = TokenJarUITests;
+			productReference = A0000000000000000000001B /* TokenJarUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A00000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 1620;
+				TargetAttributes = {
+					A00000000000000000000002 = {
+						CreatedOnToolsVersion = 1620;
+					};
+					A0000000000000000000000B = {
+						CreatedOnToolsVersion = 1620;
+						TestTargetID = A00000000000000000000002;
+					};
+					A0000000000000000000000D = {
+						CreatedOnToolsVersion = 1620;
+						TestTargetID = A00000000000000000000002;
+					};
+				};
+			};
+			buildConfigurationList = A00000000000000000000405 /* Build configuration list for PBXProject "TokenJar" */;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				ko,
+				Base,
+			);
+			mainGroup = A00000000000000000000003;
+			packageReferences = (
+				A00000000000000000000201 /* XCLocalSwiftPackageReference "Packages/TokenJarCore" */,
+				A00000000000000000000205 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
+			productRefGroup = A00000000000000000000009 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A00000000000000000000002 /* TokenJar */,
+				A0000000000000000000000B /* TokenJarTests */,
+				A0000000000000000000000D /* TokenJarUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A00000000000000000000302 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000104 /* Localizable.xcstrings in Resources */,
+				A0000000000000000000010E /* InfoPlist.strings in Resources */,
+				A0000000000000000000010C /* BrandIcons in Resources */,
+				A0000000000000000000010D /* Assets.xcassets in Resources */,
+				A00000000000000000000105 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000306 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000309 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A00000000000000000000301 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000101 /* TokenJarApp.swift in Sources */,
+				A00000000000000000000102 /* AppModel.swift in Sources */,
+				A0000000000000000000010F /* AppUpdater.swift in Sources */,
+				A00000000000000000000103 /* Views.swift in Sources */,
+				A0000000000000000000010B /* BrandIcons.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000304 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000109 /* AppModelTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000308 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A0000000000000000000010A /* TokenJarUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A00000000000000000000501 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A00000000000000000000002 /* TokenJar */;
+			targetProxy = A00000000000000000000502 /* PBXContainerItemProxy */;
+		};
+		A00000000000000000000503 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A00000000000000000000002 /* TokenJar */;
+			targetProxy = A00000000000000000000504 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+/* Begin PBXVariantGroup section */
+		A00000000000000000000021 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A0000000000000000000001F /* en */,
+				A00000000000000000000020 /* ko */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		A00000000000000000000401 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 36;
+				DEVELOPMENT_LANGUAGE = en;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.35;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A00000000000000000000402 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 36;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEPLOYMENT_POSTPROCESSING = YES;
+				DEVELOPMENT_LANGUAGE = en;
+				ENABLE_CODE_COVERAGE = NO;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.35;
+				STRIP_INSTALLED_PRODUCT = YES;
+				STRIP_STYLE = all;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		A00000000000000000000403 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = TokenJarApp/Supporting/TokenJarApp.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 36;
+				DEVELOPMENT_TEAM = T6TQW36X7C;
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TokenJarApp/Supporting/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.35;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tokentank.TokenTank;
+				PRODUCT_MODULE_NAME = TokenJar;
+				PRODUCT_NAME = "Token Jar";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A00000000000000000000404 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = TokenJarApp/Supporting/TokenJarApp.entitlements;
+				CODE_SIGN_IDENTITY = "Developer ID Application";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 36;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEPLOYMENT_POSTPROCESSING = YES;
+				DEVELOPMENT_TEAM = T6TQW36X7C;
+				ENABLE_CODE_COVERAGE = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TokenJarApp/Supporting/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.35;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tokentank.TokenTank;
+				PRODUCT_MODULE_NAME = TokenJar;
+				PRODUCT_NAME = "Token Jar";
+				STRIP_INSTALLED_PRODUCT = YES;
+				STRIP_STYLE = all;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		A00000000000000000000407 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 36;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@loader_path/../Frameworks",
+					"@loader_path/../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tokentank.TokenTankTests;
+				PRODUCT_MODULE_NAME = TokenJarTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Token Jar.app/Contents/MacOS/Token Jar";
+			};
+			name = Debug;
+		};
+		A00000000000000000000408 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 36;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@loader_path/../Frameworks",
+					"@loader_path/../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tokentank.TokenTankTests;
+				PRODUCT_MODULE_NAME = TokenJarTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Token Jar.app/Contents/MacOS/Token Jar";
+			};
+			name = Release;
+		};
+		A0000000000000000000040A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 36;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tokentank.TokenTankUITests;
+				PRODUCT_MODULE_NAME = TokenJarUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_TARGET_NAME = TokenJar;
+			};
+			name = Debug;
+		};
+		A0000000000000000000040B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 36;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tokentank.TokenTankUITests;
+				PRODUCT_MODULE_NAME = TokenJarUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_TARGET_NAME = TokenJar;
+			};
+			name = Release;
+		};
+		A0000000000000000000040D /* UITest */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 36;
+				DEVELOPMENT_LANGUAGE = en;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.35;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG UITEST";
+				SWIFT_VERSION = 6.0;
+			};
+			name = UITest;
+		};
+		A0000000000000000000040E /* UITest */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = TokenJarApp/Supporting/TokenJarApp.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 36;
+				DEVELOPMENT_TEAM = T6TQW36X7C;
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TokenJarApp/Supporting/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.35;
+				ONLY_ACTIVE_ARCH = YES;
+				/* Keep UI-test defaults isolated from the production preferences domain. */
+				PRODUCT_BUNDLE_IDENTIFIER = com.tokentank.TokenTank.UITestHost;
+				PRODUCT_MODULE_NAME = TokenJar;
+				PRODUCT_NAME = "Token Jar";
+				SWIFT_VERSION = 6.0;
+			};
+			name = UITest;
+		};
+		A0000000000000000000040F /* UITest */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 36;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@loader_path/../Frameworks",
+					"@loader_path/../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tokentank.TokenTankTests;
+				PRODUCT_MODULE_NAME = TokenJarTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Token Jar.app/Contents/MacOS/Token Jar";
+			};
+			name = UITest;
+		};
+		A00000000000000000000410 /* UITest */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 36;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tokentank.TokenTankUITests;
+				PRODUCT_MODULE_NAME = TokenJarUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_TARGET_NAME = TokenJar;
+			};
+			name = UITest;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A00000000000000000000405 /* Build configuration list for PBXProject "TokenJar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000401 /* Debug */,
+				A00000000000000000000402 /* Release */,
+				A0000000000000000000040D /* UITest */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A00000000000000000000406 /* Build configuration list for PBXNativeTarget "TokenJar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000403 /* Debug */,
+				A00000000000000000000404 /* Release */,
+				A0000000000000000000040E /* UITest */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A00000000000000000000409 /* Build configuration list for PBXNativeTarget "TokenJarTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000407 /* Debug */,
+				A00000000000000000000408 /* Release */,
+				A0000000000000000000040F /* UITest */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A0000000000000000000040C /* Build configuration list for PBXNativeTarget "TokenJarUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0000000000000000000040A /* Debug */,
+				A0000000000000000000040B /* Release */,
+				A00000000000000000000410 /* UITest */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A00000000000000000000201 /* XCLocalSwiftPackageReference "Packages/TokenJarCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/TokenJarCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A00000000000000000000205 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.9.6;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A00000000000000000000202 /* TokenJarDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000000201 /* XCLocalSwiftPackageReference "Packages/TokenJarCore" */;
+			productName = TokenJarDomain;
+		};
+		A00000000000000000000203 /* TokenJarCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000000201 /* XCLocalSwiftPackageReference "Packages/TokenJarCore" */;
+			productName = TokenJarCore;
+		};
+		A00000000000000000000204 /* TokenJarProviders */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000000201 /* XCLocalSwiftPackageReference "Packages/TokenJarCore" */;
+			productName = TokenJarProviders;
+		};
+		A00000000000000000000206 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000000205 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A00000000000000000000001 /* Project object */;
+}

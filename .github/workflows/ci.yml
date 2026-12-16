@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: tokentank-ci-${{ github.workflow }}-${{ github.ref }}
+  group: tokenjar-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -60,7 +60,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          printf 'DERIVED_DATA_PATH=%s/TokenTankDerivedData\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          printf 'DERIVED_DATA_PATH=%s/TokenJarDerivedData\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
           if [[ ! -d "$DEVELOPER_DIR" ]]; then
             echo "::error::Pinned Xcode directory is unavailable: $DEVELOPER_DIR"
             exit 1
@@ -74,19 +74,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          /usr/bin/xcrun swift package --package-path Packages/TokenTankCore dump-package >/dev/null
-          /usr/bin/xcrun swift package --package-path Packages/TokenTankCore resolve
-          /usr/bin/xcrun swift package --package-path Packages/TokenTankCore show-dependencies
+          /usr/bin/xcrun swift package --package-path Packages/TokenJarCore dump-package >/dev/null
+          /usr/bin/xcrun swift package --package-path Packages/TokenJarCore resolve
+          /usr/bin/xcrun swift package --package-path Packages/TokenJarCore show-dependencies
 
       - name: Run package tests
         timeout-minutes: 5
         shell: bash
         run: |
           set -euo pipefail
-          /usr/bin/xcrun swift test --verbose --package-path Packages/TokenTankCore
+          /usr/bin/xcrun swift test --verbose --package-path Packages/TokenJarCore
           for repetition in 2 3; do
             printf 'Required package test pass %s/3\n' "$repetition"
-            /usr/bin/xcrun swift test --skip-build --package-path Packages/TokenTankCore
+            /usr/bin/xcrun swift test --skip-build --package-path Packages/TokenJarCore
           done
 
       - name: Audit Provider source I/O boundary
@@ -109,13 +109,13 @@ jobs:
           import plistlib
           import re
           from pathlib import Path
-          path = Path("TokenTankApp/Resources/Localizable.xcstrings")
+          path = Path("TokenJarApp/Resources/Localizable.xcstrings")
           with path.open(encoding="utf-8") as stream:
               document = json.load(stream)
           if document.get("sourceLanguage") != "en" or not isinstance(document.get("strings"), dict):
               raise SystemExit("invalid string catalog root")
           print(f"validated {len(document['strings'])} localized keys")
-          sources_path = Path("TokenTankApp/Distribution/ProviderSources.json")
+          sources_path = Path("TokenJarApp/Distribution/ProviderSources.json")
           with sources_path.open(encoding="utf-8") as stream:
               sources = json.load(stream)
           entries = sources.get("providers")
@@ -144,7 +144,7 @@ jobs:
           if statuses != expected_statuses:
               raise SystemExit(f"unexpected source statuses: {statuses}")
           print("validated six-provider source decisions and production composition")
-          privacy = plistlib.loads(Path("TokenTankApp/Supporting/PrivacyInfo.xcprivacy").read_bytes())
+          privacy = plistlib.loads(Path("TokenJarApp/Supporting/PrivacyInfo.xcprivacy").read_bytes())
           accessed_types = privacy.get("NSPrivacyAccessedAPITypes")
           expected_accessed_types = [
               {
@@ -155,7 +155,7 @@ jobs:
           if accessed_types != expected_accessed_types:
               raise SystemExit(f"unexpected privacy required-reason declarations: {accessed_types}")
           entitlements = plistlib.loads(
-              Path("TokenTankApp/Supporting/TokenTankApp.entitlements").read_bytes()
+              Path("TokenJarApp/Supporting/TokenJarApp.entitlements").read_bytes()
           )
           expected_entitlements = {
               "com.apple.security.cs.disable-library-validation": True,
@@ -166,16 +166,16 @@ jobs:
               r"\b(?:stat|fstat|fstatat|lstat|getattrlist|getattrlistbulk|"
               r"fgetattrlist|getattrlistat)\s*\("
           )
-          for root in [Path("Packages/TokenTankCore/Sources"), Path("TokenTankApp")]:
+          for root in [Path("Packages/TokenJarCore/Sources"), Path("TokenJarApp")]:
               for source in root.rglob("*.swift"):
                   if file_timestamp_api.search(source.read_text(encoding="utf-8")):
                       raise SystemExit(f"direct FileTimestamp required-reason API in {source}")
           print("validated privacy required-reason boundary")
           PY
           for plist in \
-            TokenTankApp/Supporting/Info.plist \
-            TokenTankApp/Supporting/PrivacyInfo.xcprivacy \
-            TokenTankApp/Supporting/TokenTankApp.entitlements; do
+            TokenJarApp/Supporting/Info.plist \
+            TokenJarApp/Supporting/PrivacyInfo.xcprivacy \
+            TokenJarApp/Supporting/TokenJarApp.entitlements; do
             /usr/bin/plutil -lint "$plist"
           done
 
@@ -187,8 +187,8 @@ jobs:
         run: |
           set -euo pipefail
           /usr/bin/xcodebuild \
-            -project TokenTank.xcodeproj \
-            -scheme TokenTank \
+            -project TokenJar.xcodeproj \
+            -scheme TokenJar \
             -configuration Release \
             -derivedDataPath "$DERIVED_DATA_PATH" \
             CODE_SIGNING_ALLOWED=NO \
@@ -219,7 +219,7 @@ jobs:
           /usr/bin/python3 - <<'PY'
           import plistlib
           from pathlib import Path
-          path = Path("TokenTankApp/Supporting/TokenTankApp.entitlements")
+          path = Path("TokenJarApp/Supporting/TokenJarApp.entitlements")
           with path.open("rb") as stream:
               entitlements = plistlib.load(stream)
           expected = {
@@ -229,8 +229,8 @@ jobs:
               raise SystemExit(f"release entitlements must be exactly {expected}, found: {entitlements}")
           PY
           build_settings="$(/usr/bin/xcodebuild \
-            -project TokenTank.xcodeproj \
-            -target TokenTank \
+            -project TokenJar.xcodeproj \
+            -target TokenJar \
             -configuration Release \
             -showBuildSettings)"
           for expected in \
@@ -253,10 +253,10 @@ jobs:
           /usr/bin/python3 Scripts/audit-release.py \
             --app "$app" \
             --mode unsigned \
-            --entitlements TokenTankApp/Supporting/TokenTankApp.entitlements \
+            --entitlements TokenJarApp/Supporting/TokenJarApp.entitlements \
             --sparkle-distribution "$SPARKLE_SOURCE_DIR" \
             --source-commit "${GITHUB_SHA:-}" \
             --source-hash "${TOKENTANK_SOURCE_HASH:-}" \
-            --receipt "$RUNNER_TEMP/tokentank-release-receipt.json" \
+            --receipt "$RUNNER_TEMP/tokenjar-release-receipt.json" \
             --summary "$GITHUB_STEP_SUMMARY"
           echo "Product dependency, leakage, provenance, and exact Sparkle footprint scan passed."

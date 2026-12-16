@@ -146,6 +146,7 @@ TEST_MARKERS = (
     b"Token Jar UI Test Detail",
     b"UITEST",
     b"TokenTankUITests",
+    b"TokenJarUITests",
     b"___profc_",
     b"___profd_",
     b"__llvm_profile",
@@ -665,7 +666,7 @@ def scan_app(
 ) -> dict[str, object]:
     validate_sparkle_package_pin(
         Path(__file__).resolve().parent.parent
-        / "TokenTank.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+        / "TokenJar.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
     )
     app = app.expanduser()
     if app.is_symlink():

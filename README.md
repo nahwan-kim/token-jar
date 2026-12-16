@@ -74,11 +74,11 @@ Claude는 웹·데스크톱 앱과 별개인 **Claude Code 로그인**을 사용
 
 Token Jar는 정확한 Claude Code 파일·현재 macOS 사용자 키체인 계정의 `claudeAiOauth`만 읽고 MCP 토큰은 사용하지 않습니다. 토큰 갱신·저장·잠금은 Claude Code가 담당하며 Token Jar는 토큰을 POST·수정·복사·저장·캐시하지 않습니다. macOS 인증을 우회하거나 브라우저 로그인·승인 절차를 자동화하지 않습니다. 복구 실행은 고정된 실행 파일·빈 작업공간·제한 시간·안전 인자로 제한되고 Claude Code의 공식 소유자 잠금만 사용합니다.
 
-2026-09-18 자동 복구 변경은 패키지 테스트 **212개/12개 스위트 3회 연속**, 릴리즈 도구 테스트 13개, Provider I/O 감사, 91개 한영 현지화 키·manifest·plist·Swift 구문 검사를 통과했습니다. 소스 CI, Universal 빌드, 서명 ZIP 감사와 시작 smoke, 공개 ZIP·체크섬·서명 피드 재다운로드 검증을 마치고 [v0.1.13](https://github.com/nahwan-kim/token-jar/releases/tag/v0.1.13)을 게시했습니다. 앱·UI 자동화 테스트는 사용자 요청으로 제외했으며 **실제 Claude 토큰 회전과 Sparkle 설치·재실행은 미검증**입니다. 이후 키체인 읽기를 `/usr/bin/security` 방식으로 바꾸면서 네이티브 키체인 호출·승인창·6시간 거부 제한·전용 복구 버튼은 제거되었으며, 이 문단의 수치는 그 이전 리비전의 결과입니다. 상세 검증과 lab 서명 절차는 [Distribution.md](TokenTankApp/Distribution/Distribution.md)와 [SecurityReview.md](TokenTankApp/Distribution/SecurityReview.md)를 참고하세요.
+2026-09-18 자동 복구 변경은 패키지 테스트 **212개/12개 스위트 3회 연속**, 릴리즈 도구 테스트 13개, Provider I/O 감사, 91개 한영 현지화 키·manifest·plist·Swift 구문 검사를 통과했습니다. 소스 CI, Universal 빌드, 서명 ZIP 감사와 시작 smoke, 공개 ZIP·체크섬·서명 피드 재다운로드 검증을 마치고 [v0.1.13](https://github.com/nahwan-kim/token-jar/releases/tag/v0.1.13)을 게시했습니다. 앱·UI 자동화 테스트는 사용자 요청으로 제외했으며 **실제 Claude 토큰 회전과 Sparkle 설치·재실행은 미검증**입니다. 이후 키체인 읽기를 `/usr/bin/security` 방식으로 바꾸면서 네이티브 키체인 호출·승인창·6시간 거부 제한·전용 복구 버튼은 제거되었으며, 이 문단의 수치는 그 이전 리비전의 결과입니다. 상세 검증과 lab 서명 절차는 [Distribution.md](TokenJarApp/Distribution/Distribution.md)와 [SecurityReview.md](TokenJarApp/Distribution/SecurityReview.md)를 참고하세요.
 
 > **연동 범위에 주의하세요.** 모든 서비스가 안정적인 공개 사용량 API를 제공하지는 않습니다. Claude OAuth와 Grok·Cursor·Antigravity의 연동은 제공자 변경에 영향을 받을 수 있습니다. 세션·응답 형식이 달라지거나 승인된 경계를 벗어나면 데이터를 만들거나 다른 출처로 대체하지 않고 오류를 표시합니다. API 과금 전체를 합산하는 비용 관리 도구는 아닙니다.
 
-정확한 경로, 조회 방식, 알려진 제한과 검증 상태는 [ProviderSources.json](TokenTankApp/Distribution/ProviderSources.json)에 기록되어 있습니다.
+정확한 경로, 조회 방식, 알려진 제한과 검증 상태는 [ProviderSources.json](TokenJarApp/Distribution/ProviderSources.json)에 기록되어 있습니다.
 
 Claude 리셋권은 사용량과 같은 OAuth 세션의 읽기 전용 조회로 표시합니다. Claude 칸은 Codex처럼 **1열에 사용량, 2열에 그 한도의 리셋권**을 두며, 주간 줄 옆에 주간 초기화, Fable 줄 옆에 Fable 초기화를 놓습니다. 5시간 한도는 서버가 내려주는 계정에서만 주간 줄 위에 표시하고, 5시간 한도가 없는 계정에서는 줄이 생기지 않습니다. 같은 요금제라도 계정에 따라 5시간 한도가 있거나 없습니다. 리셋권의 `clears`에 `seven_day`가 없고 다른 한도만 있으면 Fable 초기화로, 그 밖에는 주간 초기화로 나눕니다. 주간 수량은 서버가 제공한 `resets_left` 합계에서 Fable 초기화 수량을 뺀 값이며, 시작·만료 시각으로 로컬에서 다시 계산해 0으로 만들지 않습니다. 만료일은 각 칸의 잔여 리셋권 중 가장 가까운 미래 날짜를 로컬 시간으로 표시합니다. 조회 실패·미제공·자격 제한의 빈 응답은 주간 칸에 `—`로 표시하고, Fable 초기화가 없으면 Fable 줄의 2열은 비워 둡니다. 명시적인 잔여 0 또는 자격이 확인된 빈 목록만 0으로 표시합니다. 리셋권 조회가 실패해도 정상 조회된 사용량은 유지하며, 리셋권을 사용하는 기능은 제공하지 않습니다.
 
@@ -98,7 +98,7 @@ Antigravity 계정 카드는 Gemini와 Claude/GPT 모델 묶음마다 5시간 �
 - 네트워크 조회가 필요한 서비스는 해당 제공자에 직접 요청합니다. 완전한 오프라인 앱은 아닙니다.
 - 업데이트는 GitHub의 서명된 피드와 릴리즈 파일을 사용합니다. 계정·사용량·인증 정보를 보내지 않지만 GitHub/CDN에는 IP 주소 등 연결 정보가 전달됩니다. 업데이트 확인 설정과 다운로드 캐시는 Sparkle가 앱 전용으로 관리합니다.
 
-세부 보안 경계와 배포 전 검토 항목은 [SecurityReview.md](TokenTankApp/Distribution/SecurityReview.md)를 참고하세요. 이 문서는 검토 기록과 체크리스트이며, 독립 보안 감사 인증을 의미하지 않습니다.
+세부 보안 경계와 배포 전 검토 항목은 [SecurityReview.md](TokenJarApp/Distribution/SecurityReview.md)를 참고하세요. 이 문서는 검토 기록과 체크리스트이며, 독립 보안 감사 인증을 의미하지 않습니다.
 
 ## 소스에서 빌드
 
@@ -107,17 +107,17 @@ Xcode 16.2 이상과 Swift 6 도구 체인이 필요합니다.
 ```sh
 git clone https://github.com/nahwan-kim/token-jar.git
 cd token-jar
-open TokenTank.xcodeproj
+open TokenJar.xcodeproj
 ```
 
-Xcode에서 **TokenTank** scheme과 **My Mac**을 선택하고, 앱 타깃의 **Signing & Capabilities → Team**을 본인의 개발 팀으로 변경한 뒤 실행합니다. 프로젝트에 들어 있는 팀 ID는 기여자의 서명 설정이 아닙니다.
+Xcode에서 **TokenJar** scheme과 **My Mac**을 선택하고, 앱 타깃의 **Signing & Capabilities → Team**을 본인의 개발 팀으로 변경한 뒤 실행합니다. 프로젝트에 들어 있는 팀 ID는 기여자의 서명 설정이 아닙니다.
 
 서명 없이 컴파일만 확인하려면:
 
 ```sh
 xcodebuild \
-  -project TokenTank.xcodeproj \
-  -scheme TokenTank \
+  -project TokenJar.xcodeproj \
+  -scheme TokenJar \
   -configuration Release \
   -destination 'generic/platform=macOS' \
   -derivedDataPath /tmp/token-jar-build \
@@ -127,13 +127,13 @@ xcodebuild \
   build
 ```
 
-결과는 `/tmp/token-jar-build/Build/Products/Release/Token Jar.app`입니다. **이 명령은 배포용 서명·공증을 수행하지 않습니다.** 공개 배포 절차는 [Distribution.md](TokenTankApp/Distribution/Distribution.md)를 따릅니다. Gatekeeper나 시스템 보안 기능을 끄는 설치 방법은 제공하지 않습니다.
+결과는 `/tmp/token-jar-build/Build/Products/Release/Token Jar.app`입니다. **이 명령은 배포용 서명·공증을 수행하지 않습니다.** 공개 배포 절차는 [Distribution.md](TokenJarApp/Distribution/Distribution.md)를 따릅니다. Gatekeeper나 시스템 보안 기능을 끄는 설치 방법은 제공하지 않습니다.
 
 ## 개발과 기여
 
 ```sh
 # Core 및 서비스 어댑터 테스트
-swift test --package-path Packages/TokenTankCore
+swift test --package-path Packages/TokenJarCore
 
 # 서비스별 파일·프로세스·네트워크 접근 경계 검사
 bash Scripts/audit-provider-io.sh
@@ -147,18 +147,18 @@ python3 Scripts/test-release-tools.py
 Xcode 없이 Command Line Tools만 설치된 이 개발 호스트에서 `TestingMacros`를 찾지 못하면 설치된 플러그인을 명시합니다. 테스트를 생략하거나 오류를 무시하는 옵션이 아닙니다.
 
 ```sh
-swift test --package-path Packages/TokenTankCore \
+swift test --package-path Packages/TokenJarCore \
   -Xswiftc -load-plugin-library \
   -Xswiftc /Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing/libTestingMacros.dylib
 ```
 
-**자동화 테스트 제외는 앱 빌드·서명 검사 제외가 아닙니다.** CI의 macOS 러너는 Universal Release 빌드와 payload 감사를 계속 수행합니다. 릴리즈는 깨끗한 커밋의 빌드, 정상 GitHub 인증, 운영자 키체인의 Sparkle 서명 키, ZIP·체크섬·서명된 피드의 원격 검증이 필요합니다. 전체 CI 정의는 [ci.yml](.github/workflows/ci.yml), 게시 절차는 [Distribution.md](TokenTankApp/Distribution/Distribution.md)를 따릅니다.
+**자동화 테스트 제외는 앱 빌드·서명 검사 제외가 아닙니다.** CI의 macOS 러너는 Universal Release 빌드와 payload 감사를 계속 수행합니다. 릴리즈는 깨끗한 커밋의 빌드, 정상 GitHub 인증, 운영자 키체인의 Sparkle 서명 키, ZIP·체크섬·서명된 피드의 원격 검증이 필요합니다. 전체 CI 정의는 [ci.yml](.github/workflows/ci.yml), 게시 절차는 [Distribution.md](TokenJarApp/Distribution/Distribution.md)를 따릅니다.
 
 ```text
-TokenTankApp/            SwiftUI 앱, 설정, 리소스
-Packages/TokenTankCore/  도메인 모델, 수집 런타임, 서비스 어댑터와 테스트
-TokenTankTests/         앱 모델 테스트
-TokenTankUITests/       UI 및 접근성 테스트
+TokenJarApp/             SwiftUI 앱, 설정, 리소스
+Packages/TokenJarCore/   도메인 모델, 수집 런타임, 서비스 어댑터와 테스트
+TokenJarTests/          앱 모델 테스트
+TokenJarUITests/        UI 및 접근성 테스트
 Scripts/               접근 경계 검사와 유휴 성능 측정
 ```
 

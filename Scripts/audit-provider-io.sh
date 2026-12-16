@@ -6,8 +6,8 @@ export LC_ALL=C
 
 readonly SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 readonly REPOSITORY_ROOT="$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd -P)"
-readonly SOURCES_ROOT="$REPOSITORY_ROOT/Packages/TokenTankCore/Sources"
-readonly REPORT_FILE="$(/usr/bin/mktemp "${TMPDIR:-/tmp}/tokentank-provider-io.XXXXXX")"
+readonly SOURCES_ROOT="$REPOSITORY_ROOT/Packages/TokenJarCore/Sources"
+readonly REPORT_FILE="$(/usr/bin/mktemp "${TMPDIR:-/tmp}/tokenjar-provider-io.XXXXXX")"
 readonly TARGETS=(CodexProvider ClaudeProvider GrokProvider CursorProvider DoubaoProvider AntigravityProvider)
 
 failed=0

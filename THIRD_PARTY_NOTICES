@@ -1,6 +1,6 @@
 Token Jar third-party notices
 
-Brand SVGs in TokenTankApp/Resources/BrandIcons were obtained from theSVG:
+Brand SVGs in TokenJarApp/Resources/BrandIcons were obtained from theSVG:
 https://github.com/glincker/thesvg
 https://thesvg.org
 
@@ -33,7 +33,7 @@ SOFTWARE.
 
 CodexBar — Grok gRPC-web billing parser and protocol reference
 https://github.com/steipete/CodexBar
-Adapted in Packages/TokenTankCore/Sources/GrokProvider/GrokWebBilling.swift.
+Adapted in Packages/TokenJarCore/Sources/GrokProvider/GrokWebBilling.swift.
 Upstream license: https://github.com/steipete/CodexBar/blob/main/LICENSE
 
 MIT License
